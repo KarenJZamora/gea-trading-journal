@@ -433,7 +433,32 @@ app.get('/api/mt5/next', requireMt5Token, async (request, response) => {
     response.status(500).json({ success: false, message: 'Error consultando señal MT5.' });
   }
 });
+let usdNewsCache = { fetchedAt: 0, events: [] };
 
+app.get('/api/news/usd', userScoped, async (request, response) => {
+  try {
+    const now = Date.now();
+    if (now - usdNewsCache.fetchedAt > 15 * 60 * 1000) {
+      const ffResponse = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json');
+      if (ffResponse.ok) {
+        const raw = await ffResponse.json();
+        const todayKey = new Date().toISOString().slice(0, 10);
+        const filtered = (Array.isArray(raw) ? raw : [])
+          .filter(item => item && item.country === 'USD' && String(item.date || '').startsWith(todayKey))
+          .map(item => ({
+            title: item.title || 'Evento USD',
+            impact: item.impact || 'USD',
+            time: item.date ? new Date(item.date).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : ''
+          }));
+        usdNewsCache = { fetchedAt: now, events: filtered };
+      }
+    }
+    response.json({ success: true, events: usdNewsCache.events });
+  } catch (error) {
+    console.error('Error consultando ForexFactory:', error);
+    response.json({ success: true, events: usdNewsCache.events || [] });
+  }
+});
 app.use((error, request, response, next) => {
   if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
     return response.status(400).json({ success: false, message: 'JSON inválido.' });
