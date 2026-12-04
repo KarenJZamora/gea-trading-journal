@@ -78,11 +78,6 @@ const requireMt5Token = (request, response, next) => {
 };
 
 const userFromRequest = request => request.user.username;
-const accountView = account => {
-  const plain = account.toObject();
-  delete plain.password;
-  return plain;
-};
 
 function broadcast(username, type, data) {
   const payload = JSON.stringify({ type, data });
@@ -105,6 +100,7 @@ const MasterAccount = mongoose.model('MasterAccount', masterAccountSchema);
 
 const slaveAccountSchema = new mongoose.Schema({
   username: { type: String, required: true },
+  marketType: { type: String, default: 'CFDs' },
   name: { type: String, required: true },
   login: { type: String, required: true },
   server: { type: String, required: true },
@@ -242,7 +238,7 @@ app.get('/api/accounts/:username', userScoped, async (request, response) => {
 });
 
 app.post('/api/accounts', userScoped, async (request, response) => {
-  const { name, login, server, suffix, multiplier } = request.body || {};
+  const { name, login, server, suffix, multiplier, marketType } = request.body || {};
   const lotMultiplier = Number(multiplier);
   if (!name || !login || !server || !Number.isFinite(lotMultiplier) || lotMultiplier <= 0) {
     return response.status(400).json({ success: false, message: 'Datos de cuenta esclava inválidos.' });
@@ -251,6 +247,7 @@ app.post('/api/accounts', userScoped, async (request, response) => {
     const counter = await Counter.findById('mt5-signals');
     await SlaveAccount.create({
       username: userFromRequest(request),
+      marketType: marketType === 'FUTUROS' ? 'FUTUROS' : 'CFDs',
       name,
       login: String(login),
       server,
@@ -433,32 +430,71 @@ app.get('/api/mt5/next', requireMt5Token, async (request, response) => {
     response.status(500).json({ success: false, message: 'Error consultando señal MT5.' });
   }
 });
-let usdNewsCache = { fetchedAt: 0, events: [] };
+
+let usdNewsCache = { dateKey: '', fetchedAt: 0, events: [] };
+
+const getColombiaDateKey = (dateInput = new Date()) => {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(dateInput);
+
+  const year = parts.find(p => p.type === 'year')?.value || '';
+  const month = parts.find(p => p.type === 'month')?.value || '';
+  const day = parts.find(p => p.type === 'day')?.value || '';
+  return `${year}-${month}-${day}`;
+};
 
 app.get('/api/news/usd', userScoped, async (request, response) => {
   try {
+    const todayKey = getColombiaDateKey();
     const now = Date.now();
-    if (now - usdNewsCache.fetchedAt > 15 * 60 * 1000) {
+    const cacheValid = usdNewsCache.dateKey === todayKey && (now - usdNewsCache.fetchedAt) < 15 * 60 * 1000;
+
+    if (!cacheValid) {
       const ffResponse = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json');
       if (ffResponse.ok) {
         const raw = await ffResponse.json();
-        const todayKey = new Date().toISOString().slice(0, 10);
         const filtered = (Array.isArray(raw) ? raw : [])
-          .filter(item => item && item.country === 'USD' && String(item.date || '').startsWith(todayKey))
+          .filter(item => {
+            if (!item || item.country !== 'USD' || !item.date) return false;
+            const parsedDate = new Date(item.date);
+            if (Number.isNaN(parsedDate.getTime())) return false;
+            return getColombiaDateKey(parsedDate) === todayKey;
+          })
           .map(item => ({
             title: item.title || 'Evento USD',
             impact: item.impact || 'USD',
-            time: item.date ? new Date(item.date).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : ''
+            time: new Date(item.date).toLocaleTimeString('es-CO', {
+              timeZone: 'America/Bogota',
+              hour: '2-digit',
+              minute: '2-digit'
+            }),
+            forecast: item.forecast || '',
+            previous: item.previous || ''
           }));
-        usdNewsCache = { fetchedAt: now, events: filtered };
+
+        usdNewsCache = { dateKey: todayKey, fetchedAt: now, events: filtered };
       }
     }
-    response.json({ success: true, events: usdNewsCache.events });
+
+    response.json({
+      success: true,
+      date: todayKey,
+      events: usdNewsCache.dateKey === todayKey ? usdNewsCache.events : []
+    });
   } catch (error) {
     console.error('Error consultando ForexFactory:', error);
-    response.json({ success: true, events: usdNewsCache.events || [] });
+    response.json({
+      success: true,
+      date: getColombiaDateKey(),
+      events: usdNewsCache.events || []
+    });
   }
 });
+
 app.use((error, request, response, next) => {
   if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
     return response.status(400).json({ success: false, message: 'JSON inválido.' });
