@@ -448,13 +448,18 @@ const getColombiaDateKey = (dateInput = new Date()) => {
 };
 
 app.get('/api/news/usd', userScoped, async (request, response) => {
+  const todayKey = getColombiaDateKey();
   try {
-    const todayKey = getColombiaDateKey();
     const now = Date.now();
     const cacheValid = usdNewsCache.dateKey === todayKey && (now - usdNewsCache.fetchedAt) < 15 * 60 * 1000;
 
     if (!cacheValid) {
-      const ffResponse = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json');
+      const ffResponse = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        }
+      });
+
       if (ffResponse.ok) {
         const raw = await ffResponse.json();
         const filtered = (Array.isArray(raw) ? raw : [])
@@ -489,8 +494,8 @@ app.get('/api/news/usd', userScoped, async (request, response) => {
     console.error('Error consultando ForexFactory:', error);
     response.json({
       success: true,
-      date: getColombiaDateKey(),
-      events: usdNewsCache.events || []
+      date: todayKey,
+      events: usdNewsCache.dateKey === todayKey ? usdNewsCache.events : []
     });
   }
 });
