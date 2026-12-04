@@ -16,12 +16,6 @@
       display: flex;
     }
 
-    @keyframes auraSpin {
-      0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.95); opacity: 0.45; }
-      50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.06); opacity: 0.85; }
-      100% { transform: translate(-50%, -50%) rotate(360deg) scale(0.95); opacity: 0.45; }
-    }
-
     @keyframes sparkleTwinkle {
       0%, 100% { transform: translate(0, 0) scale(0.35) rotate(0deg); opacity: 0.15; }
       50% { transform: translate(var(--dx, 14px), var(--dy, -22px)) scale(1.25) rotate(90deg); opacity: 1; }
@@ -29,8 +23,8 @@
 
     @keyframes candleRise {
       0% { transform: translateY(45px); opacity: 0; }
-      20% { opacity: 0.35; }
-      80% { opacity: 0.35; }
+      20% { opacity: 0.4; }
+      80% { opacity: 0.4; }
       100% { transform: translateY(-55px); opacity: 0; }
     }
 
@@ -44,36 +38,11 @@
       100% { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes shimmerSweep {
-      0% { transform: translateX(-140%) skewX(-22deg); }
-      60%, 100% { transform: translateX(240%) skewX(-22deg); }
-    }
-
     #login-overlay {
       position: fixed; inset: 0;
-      background: radial-gradient(circle at 50% 42%, rgba(253, 224, 71, 0.14), transparent 48%), #000000;
+      background-color: #000000;
       z-index: 9999;
       display: flex; justify-content: center; align-items: center; padding: 20px; overflow: hidden;
-    }
-
-    .login-aura {
-      position: absolute;
-      top: 50%; left: 50%;
-      width: 520px; height: 520px;
-      border-radius: 50%;
-      background: conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        rgba(253, 224, 71, 0.26) 65deg,
-        transparent 130deg,
-        rgba(245, 158, 11, 0.22) 220deg,
-        transparent 290deg,
-        rgba(255, 255, 255, 0.16) 330deg,
-        transparent 360deg
-      );
-      filter: blur(28px);
-      pointer-events: none;
-      animation: auraSpin 12s linear infinite;
     }
 
     .candle-bar {
@@ -81,8 +50,7 @@
       bottom: 12%;
       width: 6px;
       border-radius: 3px;
-      background: linear-gradient(180deg, #fde047 0%, rgba(245, 158, 11, 0.15) 100%);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+      background: linear-gradient(180deg, #fde047 0%, rgba(253, 224, 71, 0.1) 100%);
       pointer-events: none;
       animation: candleRise 6.5s ease-in-out infinite;
     }
@@ -101,20 +69,19 @@
       top: 50%; left: 50%;
       transform: translate(-50%, -50%);
       border-radius: 999px;
-      background: radial-gradient(circle, #ffffff 0%, #fde047 55%, transparent 100%);
-      box-shadow: 0 0 12px #fde047, 0 0 22px rgba(245, 158, 11, 0.7);
+      background: #fde047;
+      box-shadow: 0 0 6px #fde047;
     }
     .sparkle-star::before { width: 100%; height: 2px; }
     .sparkle-star::after { width: 2px; height: 100%; }
 
     .login-card {
       position: relative; z-index: 3;
-      background: #000000;
-      border: 1px solid rgba(253, 224, 71, 0.65);
+      background-color: #000000;
+      border: 1px solid rgba(253, 224, 71, 0.45);
       border-radius: 18px;
       padding: 34px 32px;
       width: 100%; max-width: 420px;
-      box-shadow: 0 0 55px rgba(251, 191, 36, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
       animation: cardEntrance 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
@@ -126,17 +93,15 @@
     .login-tag {
       text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 3px;
       text-transform: uppercase; color: #fde047; margin-bottom: 8px;
-      text-shadow: 0 0 14px rgba(253, 224, 71, 0.65);
     }
     .login-title {
       font-size: 22px; font-weight: 900;
       background: linear-gradient(90deg, #ffffff 0%, #fde047 50%, #f59e0b 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
       margin-bottom: 8px; text-align: center;
-      filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.35));
     }
     .login-sub {
-      font-size: 11px; color: #ffffff; opacity: 0.82; text-align: center; margin-bottom: 22px;
+      font-size: 11px; color: #ffffff; opacity: 0.85; text-align: center; margin-bottom: 22px;
       text-transform: uppercase; letter-spacing: 1.2px; line-height: 1.5;
     }
 
@@ -149,39 +114,36 @@
       font-size: 18px; font-weight: 900;
       background: linear-gradient(90deg, #ffffff, #fde047, #f59e0b);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.35));
     }
     .sidebar-menu { display: flex; flex-direction: column; gap: 6px; }
     .tab-btn {
-      display: flex; align-items: center; gap: 10px; background: #000000; border: 1px solid transparent;
+      display: flex; align-items: center; gap: 10px; background-color: #000000; border: 1px solid transparent;
       color: #ffffff; opacity: 0.72; padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; transition: 0.2s;
     }
-    .tab-btn:hover { color: #fde047; opacity: 1; background-color: rgba(253, 224, 71, 0.08); border-color: rgba(253, 224, 71, 0.3); }
+    .tab-btn:hover { color: #fde047; opacity: 1; border-color: rgba(253, 224, 71, 0.35); }
     .tab-btn.active {
-      background: rgba(253, 224, 71, 0.14);
+      background-color: #000000;
       border-color: #fde047; color: #fde047; opacity: 1;
-      box-shadow: 0 0 14px rgba(253, 224, 71, 0.2);
     }
 
     .market-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .market-tab-btn {
-      background: #000000; border: 1px solid rgba(253, 224, 71, 0.28); color: #ffffff;
+      background-color: #000000; border: 1px solid rgba(253, 224, 71, 0.28); color: #ffffff;
       padding: 8px 14px; border-radius: 8px; font-size: 11px; font-weight: 800;
       text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: 0.2s;
     }
     .market-tab-btn:hover { color: #fde047; border-color: #fde047; }
     .market-tab-btn.active {
-      background: rgba(253, 224, 71, 0.18); border-color: #fde047; color: #fde047;
-      box-shadow: 0 0 14px rgba(253, 224, 71, 0.25);
+      background-color: #000000; border-color: #fde047; color: #fde047;
     }
 
     .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(253, 224, 71, 0.25); font-size: 10px; color: #ffffff; display: flex; flex-direction: column; gap: 8px; }
-    .btn-logout { background: rgba(220, 38, 38, 0.18); color: #ffffff; border: 1px solid #f87171; padding: 6px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; }
+    .btn-logout { background-color: #000000; color: #f87171; border: 1px solid #f87171; padding: 6px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; }
 
     .main-content { flex: 1; padding: 24px 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; background-color: #000000; }
     .panel {
       background-color: #000000;
-      border: 1px solid rgba(253, 224, 71, 0.28);
+      border: 1px solid rgba(253, 224, 71, 0.32);
       border-radius: 14px; padding: 20px;
     }
     .content-header {
@@ -189,63 +151,52 @@
       border-top: 2px solid #fde047;
       border-bottom: 2px solid #ffffff;
       padding: 16px 24px;
-      box-shadow: 0 0 24px rgba(253, 224, 71, 0.14);
     }
     
     .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .metric-card {
-      background: #000000;
-      border: 1px solid rgba(253, 224, 71, 0.32);
+      background-color: #000000;
+      border: 1px solid rgba(253, 224, 71, 0.35);
       border-radius: 10px; padding: 14px;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s, border-color 0.2s;
     }
     .metric-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 0 18px rgba(253, 224, 71, 0.22);
+      border-color: #fde047;
     }
     .metric-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fde047; letter-spacing: 0.6px; }
     .metric-value { font-size: 20px; font-weight: 800; color: #ffffff; margin-top: 4px; }
 
     .btn-action {
-      position: relative; overflow: hidden;
-      background: linear-gradient(110deg, #d97706 0%, #fbbf24 50%, #fde047 100%);
+      background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
       color: #000000; font-weight: 900; font-size: 11px;
       text-transform: uppercase; letter-spacing: 0.5px;
-      border: none; border-radius: 8px; padding: 10px 16px; cursor: pointer;
-      box-shadow: 0 0 16px rgba(253, 224, 71, 0.35);
-      transition: transform 0.15s, box-shadow 0.2s;
-    }
-    .btn-action::after {
-      content: "";
-      position: absolute; top: 0; left: 0; width: 45%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-      animation: shimmerSweep 3.2s infinite;
+      border: 1px solid #fde047; border-radius: 8px; padding: 10px 16px; cursor: pointer;
+      transition: transform 0.15s;
     }
     .btn-action:hover {
       transform: translateY(-1px);
-      box-shadow: 0 0 24px rgba(253, 224, 71, 0.6);
     }
 
-    .table-wrapper { overflow-x: auto; border: 1px solid rgba(253, 224, 71, 0.28); border-radius: 8px; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
-    th { background: #000000; color: #fde047; font-weight: 700; padding: 10px 14px; border-bottom: 1px solid rgba(253, 224, 71, 0.3); }
-    td { padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); color: #ffffff; font-family: monospace; }
+    .table-wrapper { overflow-x: auto; border: 1px solid rgba(253, 224, 71, 0.28); border-radius: 8px; background-color: #000000; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; background-color: #000000; }
+    th { background-color: #000000; color: #fde047; font-weight: 700; padding: 10px 14px; border-bottom: 1px solid rgba(253, 224, 71, 0.3); }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); color: #ffffff; font-family: monospace; background-color: #000000; }
 
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #fde047; margin-bottom: 4px; }
     .form-group input, .form-group select {
-      width: 100%; background: #000000; border: 1px solid rgba(253, 224, 71, 0.38);
+      width: 100%; background-color: #000000; border: 1px solid rgba(253, 224, 71, 0.4);
       border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #ffffff;
     }
     .form-group input:focus, .form-group select:focus {
-      outline: none; border-color: #fde047; box-shadow: 0 0 10px rgba(253, 224, 71, 0.3);
+      outline: none; border-color: #fde047;
     }
     
-    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+    .modal { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.92); display: flex; justify-content: center; align-items: center; z-index: 1000; }
     .modal-card {
-      background: #000000; border: 1px solid rgba(253, 224, 71, 0.55);
+      background-color: #000000; border: 1px solid #fde047;
       border-radius: 12px; padding: 24px; width: 100%; max-width: 480px;
-      box-shadow: 0 0 42px rgba(253, 224, 71, 0.25);
     }
   </style>
 </head>
@@ -276,20 +227,12 @@
           <svg viewBox="0 0 500 150" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
             <defs>
               <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#fde047" stopOpacity="0.45" />
-                <stop offset="55%" stopColor="#f59e0b" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.0" />
+                <stop offset="0%" stopColor="#fde047" stopOpacity="0.35" />
+                <stop offset="100%" stopColor="#000000" stopOpacity="0.0" />
               </linearGradient>
-              <filter id="goldGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="2.5" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
             </defs>
             <polygon points={`0,150 ${points} 500,150`} fill="url(#equityGrad)" />
-            <polyline fill="none" stroke="#fde047" strokeWidth="2.5" filter="url(#goldGlow)" points={points} />
+            <polyline fill="none" stroke="#fde047" strokeWidth="2.5" points={points} />
           </svg>
         </div>
       );
@@ -454,8 +397,6 @@
       if (!user) {
         return (
           <div id="login-overlay">
-            <div className="login-aura" />
-
             <div className="candle-bar" style={{ left: '14%', height: '38px', animationDelay: '0s' }} />
             <div className="candle-bar" style={{ left: '22%', height: '62px', animationDelay: '1.3s' }} />
             <div className="candle-bar" style={{ right: '20%', height: '52px', animationDelay: '2.1s' }} />
@@ -508,13 +449,13 @@
                 <div style={{ fontSize: '18px', fontWeight: '800', color: '#ffffff', textTransform: 'uppercase' }}>Journal de Trading</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ fontSize: '10px', fontFamily: 'monospace', background: '#000000', padding: '6px 10px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.3)' }}>
+                <div style={{ fontSize: '10px', fontFamily: 'monospace', backgroundColor: '#000000', padding: '6px 10px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.35)' }}>
                   <span>Col: <strong style={{ color: '#fde047' }}>{clocks.colombia}</strong></span> • 
                   <span> NY: <strong style={{ color: '#fbbf24' }}>{clocks.ny}</strong></span> • 
                   <span> Asia: <strong style={{ color: '#34d399' }}>{clocks.asia}</strong></span> • 
                   <span> Lon: <strong style={{ color: '#ffffff' }}>{clocks.london}</strong></span>
                 </div>
-                <button onClick={() => { loadUsdNews(); setShowNewsModal(true); }} style={{ background: 'rgba(253, 224, 71, 0.14)', border: '1px solid #fde047', color: '#fde047', padding: '6px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 0 12px rgba(253, 224, 71, 0.22)' }}>
+                <button onClick={() => { loadUsdNews(); setShowNewsModal(true); }} style={{ backgroundColor: '#000000', border: '1px solid #fde047', color: '#fde047', padding: '6px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>
                   🔔 ForexFactory USD
                 </button>
               </div>
@@ -538,7 +479,7 @@
                 <div className="panel">
                   <div style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '12px', color: '#fde047' }}>CALENDARIO MENSUAL (LUNES A DOMINGO) - {currentMonthLabel}</div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr) 120px', gap: '6px', fontSize: '11px', textAlign: 'center' }}>
-                    {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM', 'SEMANA'].map(d => <div key={d} style={{ background: '#000000', padding: '6px', fontWeight: 'bold', color: '#fde047', border: '1px solid rgba(253, 224, 71, 0.22)', borderRadius: '4px' }}>{d}</div>)}
+                    {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM', 'SEMANA'].map(d => <div key={d} style={{ backgroundColor: '#000000', padding: '6px', fontWeight: 'bold', color: '#fde047', border: '1px solid rgba(253, 224, 71, 0.25)', borderRadius: '4px' }}>{d}</div>)}
                     
                     {calendarWeeks.map((week, wIndex) => {
                       const weekTotal = getWeekPnL(week);
@@ -546,31 +487,30 @@
                         <React.Fragment key={`week-${wIndex}`}>
                           {week.map((dayNum, dIndex) => {
                             const pnl = getDayPnL(dayNum);
-const isToday = dayNum === currentDate.getDate();
-return (
-  <div key={`w${wIndex}-d${dIndex}`} style={{
-    background: '#000000',
-    padding: '10px',
-    borderRadius: '6px',
-    border: dayNum ? (isToday ? '1.5px solid #fde047' : '1px solid rgba(253, 224, 71, 0.2)') : '1px solid rgba(255, 255, 255, 0.05)',
-    minHeight: '58px',
-    boxShadow: isToday ? '0 0 14px rgba(253, 224, 71, 0.28)' : 'none'
-  }}>
-    {dayNum && (
-      <>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10px' }}>
-          <span style={{ color: isToday ? '#fde047' : '#ffffff', opacity: isToday ? 1 : 0.75, fontWeight: isToday ? '800' : 'normal' }}>{dayNum}</span>
-          {isToday && <span style={{ color: '#000000', background: '#fde047', padding: '1px 5px', borderRadius: '4px', fontSize: '8px', fontWeight: '900' }}>HOY</span>}
-        </div>
-        <div style={{ color: pnl > 0 ? '#34d399' : pnl < 0 ? '#f87171' : '#ffffff', fontWeight: 'bold', marginTop: '4px', fontSize: '11px' }}>
-          ${pnl.toFixed(2)}
-        </div>
-      </>
-    )}
-  </div>
-);
+                            const isToday = dayNum === currentDate.getDate();
+                            return (
+                              <div key={`w${wIndex}-d${dIndex}`} style={{
+                                backgroundColor: '#000000',
+                                padding: '10px',
+                                borderRadius: '6px',
+                                border: dayNum ? (isToday ? '1.5px solid #fde047' : '1px solid rgba(253, 224, 71, 0.22)') : '1px solid rgba(255, 255, 255, 0.06)',
+                                minHeight: '58px'
+                              }}>
+                                {dayNum && (
+                                  <>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10px' }}>
+                                      <span style={{ color: isToday ? '#fde047' : '#ffffff', opacity: isToday ? 1 : 0.75, fontWeight: isToday ? '800' : 'normal' }}>{dayNum}</span>
+                                      {isToday && <span style={{ color: '#000000', backgroundColor: '#fde047', padding: '1px 5px', borderRadius: '4px', fontSize: '8px', fontWeight: '900' }}>HOY</span>}
+                                    </div>
+                                    <div style={{ color: pnl > 0 ? '#34d399' : pnl < 0 ? '#f87171' : '#ffffff', fontWeight: 'bold', marginTop: '4px', fontSize: '11px' }}>
+                                      ${pnl.toFixed(2)}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            );
                           })}
-                          <div style={{ background: '#000000', padding: '10px', borderRadius: '6px', border: '1px solid rgba(253, 224, 71, 0.32)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                          <div style={{ backgroundColor: '#000000', padding: '10px', borderRadius: '6px', border: '1px solid rgba(253, 224, 71, 0.35)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
                             <div style={{ color: '#ffffff', opacity: 0.72, fontSize: '9px' }}>SEM {wIndex + 1}</div>
                             <div style={{ color: weekTotal >= 0 ? '#34d399' : '#f87171', fontWeight: 'bold', fontSize: '11px' }}>${weekTotal.toFixed(2)}</div>
                           </div>
@@ -630,7 +570,7 @@ return (
                     <h3 style={{ fontSize: '14px', color: '#fde047' }}>Cuenta Principal / Maestra (Fuente de Señales)</h3>
                     <button className="btn-action" onClick={() => setShowMasterModal(true)}>⚙ Configurar Cuenta Maestra</button>
                   </div>
-                  <div style={{ background: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.25)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' }}>
+                  <div style={{ backgroundColor: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.28)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' }}>
                     <div>
                       <div style={{ fontSize: '10px', color: '#ffffff', opacity: 0.72 }}>NOMBRE / BROKER</div>
                       <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#ffffff' }}>{masterAccount ? masterAccount.name : 'Sin configurar'}</div>
@@ -759,12 +699,12 @@ return (
                 </div>
                 <div style={{ fontSize: '12px', color: '#ffffff', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px', maxHeight: '280px', overflowY: 'auto' }}>
                   {newsStatus === 'loading' ? (
-                    <div style={{ background: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.25)', textAlign: 'center' }}>
+                    <div style={{ backgroundColor: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.3)', textAlign: 'center' }}>
                       Consultando calendario económico USD...
                     </div>
                   ) : usdNews.length > 0 ? (
                     usdNews.map((ev, i) => (
-                      <div key={i} style={{ background: '#000000', padding: '10px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.25)' }}>
+                      <div key={i} style={{ backgroundColor: '#000000', padding: '10px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.3)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', color: '#fde047', marginBottom: '4px' }}>
                           <span>{ev.impact || 'USD'}</span>
                           <span style={{ color: '#ffffff' }}>{ev.time || ''}</span>
@@ -773,14 +713,14 @@ return (
                       </div>
                     ))
                   ) : isWeekend ? (
-                    <div style={{ background: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.25)', textAlign: 'center' }}>
+                    <div style={{ backgroundColor: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.3)', textAlign: 'center' }}>
                       <div style={{ color: '#fde047', fontWeight: 'bold', fontSize: '14px', marginBottom: '6px' }}>📅 Fin de Semana — Mercados Cerrados</div>
                       <div style={{ color: '#ffffff', opacity: 0.78 }}>No hay publicaciones macroeconómicas USD hoy.</div>
                     </div>
                   ) : (
-                    <div style={{ background: '#000000', padding: '14px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.25)', textAlign: 'center' }}>
-                      <div style={{ color: '#fde047', fontWeight: 'bold', marginBottom: '4px' }}>Sin feed en vivo conectado</div>
-                      <div style={{ color: '#ffffff', opacity: 0.78, fontSize: '11px' }}>Agrega la ruta <code style={{ color: '#fde047' }}>/api/news/usd</code> en <code style={{ color: '#fde047' }}>server.js</code> para leer ForexFactory en tiempo real.</div>
+                    <div style={{ backgroundColor: '#000000', padding: '14px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.3)', textAlign: 'center' }}>
+                      <div style={{ color: '#fde047', fontWeight: 'bold', marginBottom: '4px' }}>Sin eventos USD programados para hoy</div>
+                      <div style={{ color: '#ffffff', opacity: 0.78, fontSize: '11px' }}>No se encontraron publicaciones USD adicionales en ForexFactory para la fecha actual.</div>
                     </div>
                   )}
                 </div>
@@ -831,7 +771,7 @@ return (
                   <div className="form-group"><label>Balance ($)</label><input type="number" step="0.01" min="0" name="balance" defaultValue={masterAccount?.balance || 0} required /></div>
                   <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                     <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar Maestra</button>
-                    <button type="button" onClick={() => setShowMasterModal(false)} style={{ background: '#000000', color: '#ffffff', border: '1px solid rgba(253, 224, 71, 0.35)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                    <button type="button" onClick={() => setShowMasterModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid rgba(253, 224, 71, 0.4)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
                   </div>
                 </form>
               </div>
@@ -871,7 +811,7 @@ return (
                   <div className="form-group"><label>Multiplicador</label><input type="number" step="0.1" name="multiplier" defaultValue="0.5" /></div>
                   <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                     <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar</button>
-                    <button type="button" onClick={() => setShowAccountModal(false)} style={{ background: '#000000', color: '#ffffff', border: '1px solid rgba(253, 224, 71, 0.35)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                    <button type="button" onClick={() => setShowAccountModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid rgba(253, 224, 71, 0.4)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
                   </div>
                 </form>
               </div>
@@ -902,7 +842,7 @@ return (
                   <div className="form-group"><label>Fase</label><input type="text" name="phase" defaultValue="Fase 1" /></div>
                   <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                     <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar</button>
-                    <button type="button" onClick={() => setShowPropModal(false)} style={{ background: '#000000', color: '#ffffff', border: '1px solid rgba(253, 224, 71, 0.35)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                    <button type="button" onClick={() => setShowPropModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid rgba(253, 224, 71, 0.4)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
                   </div>
                 </form>
               </div>
