@@ -11,19 +11,55 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background-color: #040812; color: #e2e8f0; min-height: 100vh; display: flex; }
 
-    #login-overlay {
-      position: fixed; inset: 0; background: #040812; z-index: 9999;
-      display: flex; justify-content: center; align-items: center; padding: 20px;
+    /* Bienvenida con movimiento y lucecitas */
+    @keyframes lightDrift {
+      0%, 100% { transform: translate(0, 0) scale(0.9); opacity: 0.25; }
+      50% { transform: translate(16px, -22px) scale(1.25); opacity: 0.85; }
     }
+
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes welcomeFade {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #login-overlay {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 25% 20%, rgba(245, 158, 11, 0.12), transparent 40%),
+                  radial-gradient(circle at 80% 75%, rgba(34, 211, 238, 0.12), transparent 45%),
+                  #040812;
+      z-index: 9999;
+      display: flex; justify-content: center; align-items: center; padding: 20px; overflow: hidden;
+    }
+
+    .light-orb {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+      filter: blur(1px);
+      animation: lightDrift 5.5s ease-in-out infinite;
+    }
+
     .login-card {
-      background-color: #0b1325; border: 1px solid #1a2744; border-radius: 16px;
-      padding: 32px; width: 100%; max-width: 400px; box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+      position: relative; z-index: 2;
+      background-color: rgba(11, 19, 37, 0.92); border: 1px solid #1e2f52; border-radius: 16px;
+      padding: 32px; width: 100%; max-width: 410px;
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.14), 0 0 25px rgba(34, 211, 238, 0.14);
+      animation: welcomeFade 0.7s ease-out forwards, cardFloat 5s ease-in-out 0.7s infinite;
+    }
+    .login-tag {
+      text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 2.5px;
+      text-transform: uppercase; color: #fbbf24; margin-bottom: 6px;
     }
     .login-title {
-      font-size: 20px; font-weight: 900; background: linear-gradient(90deg, #67e8f9, #22d3ee, #c084fc);
+      font-size: 21px; font-weight: 900; background: linear-gradient(90deg, #ffffff, #fbbf24, #22d3ee);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px; text-align: center;
     }
-    .login-sub { font-size: 11px; color: #64748b; text-align: center; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; line-height: 1.5; }
+    .login-sub { font-size: 11px; color: #94a3b8; text-align: center; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; line-height: 1.5; }
 
     .app-layout { display: flex; width: 100%; min-height: 100vh; }
     .sidebar {
@@ -38,6 +74,17 @@
     }
     .tab-btn:hover { color: #e2e8f0; background-color: rgba(26, 39, 68, 0.4); border-color: #1a2744; }
     .tab-btn.active { background: rgba(8, 47, 73, 0.7); border-color: #22d3ee; color: #22d3ee; }
+
+    .market-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .market-tab-btn {
+      background: #040812; border: 1px solid #1a2744; color: #94a3b8;
+      padding: 8px 14px; border-radius: 8px; font-size: 11px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: 0.2s;
+    }
+    .market-tab-btn:hover { color: #fff; border-color: #334155; }
+    .market-tab-btn.active {
+      background: rgba(245, 158, 11, 0.14); border-color: #fbbf24; color: #fbbf24;
+    }
 
     .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid #1a2744; font-size: 10px; color: #64748b; display: flex; flex-direction: column; gap: 8px; }
     .btn-logout { background: rgba(220, 38, 38, 0.2); color: #f87171; border: 1px solid #f87171; padding: 6px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; }
@@ -109,6 +156,7 @@
     function App() {
       const [user, setUser] = useState(null);
       const [activeTab, setActiveTab] = useState('journal');
+      const [replicatorTab, setReplicatorTab] = useState('CFDs');
       const [masterAccount, setMasterAccount] = useState(null);
       const [accounts, setAccounts] = useState([]);
       const [trades, setTrades] = useState([]);
@@ -189,6 +237,11 @@
         if (dtP.success) setPropFirms(dtP.firms);
       };
 
+      const filteredAccounts = accounts.filter(acc => {
+        const type = (acc.marketType || acc.category || 'CFDs').toUpperCase();
+        return replicatorTab === 'CFDs' ? type === 'CFDS' : type === 'FUTUROS';
+      });
+
       const totalPnL = trades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
       const totalOps = trades.length;
       const winningTrades = trades.filter(t => t.pnl > 0).length;
@@ -236,7 +289,14 @@
       if (!user) {
         return (
           <div id="login-overlay">
+            <div className="light-orb" style={{ width: '10px', height: '10px', top: '18%', left: '22%', background: '#fbbf24', animationDelay: '0s' }} />
+            <div className="light-orb" style={{ width: '14px', height: '14px', top: '72%', left: '18%', background: '#22d3ee', animationDelay: '1.1s' }} />
+            <div className="light-orb" style={{ width: '8px', height: '8px', top: '28%', right: '24%', background: '#fde047', animationDelay: '1.9s' }} />
+            <div className="light-orb" style={{ width: '12px', height: '12px', bottom: '20%', right: '20%', background: '#38bdf8', animationDelay: '2.7s' }} />
+            <div className="light-orb" style={{ width: '9px', height: '9px', top: '54%', left: '78%', background: '#fbbf24', animationDelay: '0.6s' }} />
+
             <div className="login-card">
+              <div className="login-tag">ENZO FX • SIN FILTRO</div>
               <div className="login-title">¡Bienvenido a Trading Journal!</div>
               <div className="login-sub">Tu ventaja estadística y disciplina comienzan aquí.</div>
               <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -407,18 +467,36 @@
                 </div>
 
                 <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
                     <h3 style={{ fontSize: '14px', color: '#22d3ee' }}>Cuentas Esclavas (Replicador)</h3>
-                    <button className="btn-action" onClick={() => setShowAccountModal(true)}>+ Vincular Cuenta Esclava</button>
+                    <button className="btn-action" onClick={() => setShowAccountModal(true)}>+ Vincular Cuenta ({replicatorTab})</button>
                   </div>
+
+                  <div className="market-tabs">
+                    <button
+                      type="button"
+                      className={`market-tab-btn ${replicatorTab === 'CFDs' ? 'active' : ''}`}
+                      onClick={() => setReplicatorTab('CFDs')}
+                    >
+                      Cuentas CFDs
+                    </button>
+                    <button
+                      type="button"
+                      className={`market-tab-btn ${replicatorTab === 'FUTUROS' ? 'active' : ''}`}
+                      onClick={() => setReplicatorTab('FUTUROS')}
+                    >
+                      Cuentas Futuros
+                    </button>
+                  </div>
+
                   <div className="table-wrapper">
                     <table>
                       <thead><tr><th>Nombre</th><th>Login</th><th>Servidor</th><th>Sufijo</th><th>Multiplicador</th><th>Estado</th><th style={{ textAlign: 'right' }}>Acción</th></tr></thead>
                       <tbody>
-                        {accounts.length === 0 ? (
-                          <tr><td colSpan="7" style={{ textAlign: 'center', color: '#64748b' }}>Sin cuentas esclavas vinculadas.</td></tr>
+                        {filteredAccounts.length === 0 ? (
+                          <tr><td colSpan="7" style={{ textAlign: 'center', color: '#64748b' }}>Sin cuentas de {replicatorTab === 'CFDs' ? 'CFDs' : 'Futuros'} vinculadas.</td></tr>
                         ) : (
-                          accounts.map(acc => (
+                          filteredAccounts.map(acc => (
                             <tr key={acc._id}>
                               <td>{acc.name}</td>
                               <td>{acc.login}</td>
@@ -565,7 +643,7 @@
           {showAccountModal && (
             <div className="modal">
               <div className="modal-card">
-                <h3 style={{ fontSize: '14px', color: '#22d3ee', marginBottom: '14px' }}>Vincular Cuenta Esclava</h3>
+                <h3 style={{ fontSize: '14px', color: '#22d3ee', marginBottom: '14px' }}>Vincular Cuenta Esclava ({replicatorTab})</h3>
                 <form onSubmit={async (e) => {
                   e.preventDefault();
                   const aData = {
@@ -573,16 +651,23 @@
                     login: e.target.login.value,
                     server: e.target.server.value,
                     suffix: e.target.suffix.value,
-                    multiplier: Number(e.target.multiplier.value)
+                    multiplier: Number(e.target.multiplier.value),
+                    marketType: e.target.marketType.value
                   };
                   const res = await apiFetch('/api/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aData) });
                   const dt = await res.json();
                   if (dt.success) { setAccounts(dt.accounts); setShowAccountModal(false); }
                   else alert(dt.message);
                 }}>
-                  <div className="form-group"><label>Nombre Identificador</label><input type="text" name="name" placeholder="IC Markets ECN" required /></div>
+                  <div className="form-group"><label>Categoría</label>
+                    <select name="marketType" defaultValue={replicatorTab}>
+                      <option value="CFDs">CFDs</option>
+                      <option value="FUTUROS">Futuros</option>
+                    </select>
+                  </div>
+                  <div className="form-group"><label>Nombre Identificador</label><input type="text" name="name" placeholder={replicatorTab === 'CFDs' ? 'IC Markets ECN' : 'Tradovate / Lucid'} required /></div>
                   <div className="form-group"><label>Login / ID</label><input type="text" name="login" placeholder="8829104" required /></div>
-                  <div className="form-group"><label>Servidor</label><input type="text" name="server" placeholder="ICMarkets-Demo" required /></div>
+                  <div className="form-group"><label>Servidor</label><input type="text" name="server" placeholder={replicatorTab === 'CFDs' ? 'ICMarkets-Demo' : 'Tradovate-Sim'} required /></div>
                   <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '12px' }}>Inicia sesión en MT5 desde la terminal esclava. La contraseña no se almacena en la aplicación.</div>
                   <div className="form-group"><label>Sufijo</label><input type="text" name="suffix" defaultValue=".raw" /></div>
                   <div className="form-group"><label>Multiplicador</label><input type="number" step="0.1" name="multiplier" defaultValue="0.5" /></div>
