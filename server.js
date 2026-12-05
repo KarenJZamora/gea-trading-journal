@@ -19,6 +19,8 @@ if (missingEnvironment.length) {
 }
 
 const app = express();
+// Necesario si despliegas detrás de un proxy (Render, Railway, etc.) para que request.ip sea la IP real.
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 const sessions = new Map();
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -36,6 +38,36 @@ const getBearerToken = request => {
   const authorization = request.headers.authorization || '';
   return authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
 };
+
+/* ---------- Límite de intentos de login (por IP) ---------- */
+const loginAttempts = new Map();
+const LOGIN_MAX = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+
+const loginLimiter = (request, response, next) => {
+  const entry = loginAttempts.get(request.ip);
+  if (entry && entry.resetAt > Date.now() && entry.count >= LOGIN_MAX) {
+    response.set('Retry-After', String(Math.ceil((entry.resetAt - Date.now()) / 1000)));
+    return response.status(429).json({ success: false, message: 'Demasiados intentos. Espera unos minutos.' });
+  }
+  next();
+};
+
+const registerLoginFailure = ip => {
+  const entry = loginAttempts.get(ip);
+  if (!entry || entry.resetAt <= Date.now()) {
+    loginAttempts.set(ip, { count: 1, resetAt: Date.now() + LOGIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+};
+
+// Limpieza periódica de sesiones vencidas e intentos expirados.
+setInterval(() => {
+  const now = Date.now();
+  loginAttempts.forEach((value, key) => { if (value.resetAt <= now) loginAttempts.delete(key); });
+  sessions.forEach((value, key) => { if (value.expiresAt <= now) sessions.delete(key); });
+}, 10 * 60 * 1000).unref();
 
 const wss = new WebSocket.Server({
   server,
@@ -161,7 +193,7 @@ app.get('/healthz', (request, response) => {
     .json({ status: mongoose.connection.readyState === 1 ? 'ok' : 'starting' });
 });
 
-app.post('/api/login', (request, response) => {
+app.post('/api/login', loginLimiter, (request, response) => {
   const { username, password } = request.body || {};
   const expectedUsername = process.env.ADMIN_USERNAME;
   const expectedPassword = process.env.ADMIN_PASSWORD;
@@ -171,12 +203,19 @@ app.post('/api/login', (request, response) => {
   const passwordMatches = supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
 
   if (!usernameMatches || !passwordMatches) {
+    registerLoginFailure(request.ip);
     return response.status(401).json({ success: false, message: 'Usuario o contraseña incorrectos.' });
   }
 
+  loginAttempts.delete(request.ip);
   const token = crypto.randomBytes(32).toString('base64url');
   sessions.set(token, { username: expectedUsername, expiresAt: Date.now() + SESSION_TTL_MS });
   response.json({ success: true, token, user: { username: expectedUsername, name: expectedUsername } });
+});
+
+app.post('/api/logout', (request, response) => {
+  sessions.delete(getBearerToken(request));
+  response.json({ success: true });
 });
 
 app.get('/api/trades/:username', userScoped, async (request, response) => {
