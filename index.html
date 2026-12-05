@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ENZO FX • SIN FILTRO - Journal de Trading</title>
+  <title>ENZOFX • SIN FILTRO - Journal de Trading</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Permanent+Marker&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -36,25 +36,21 @@
       0% {
         opacity: 0;
         transform: translateY(22vh) scale(0.32);
-        letter-spacing: 12px;
         filter: blur(8px);
       }
       35% {
         opacity: 1;
         transform: translateY(22vh) scale(1.02);
-        letter-spacing: 1.5px;
         filter: blur(0px);
       }
       72% {
         opacity: 1;
         transform: translateY(22vh) scale(1);
-        letter-spacing: 1.5px;
         filter: blur(0px);
       }
       100% {
         opacity: 1;
-        transform: translateY(0) scale(0.88);
-        letter-spacing: 1px;
+        transform: translateY(0) scale(0.9);
         filter: blur(0px);
       }
     }
@@ -76,7 +72,7 @@
       background-color: #000000;
       z-index: 9999;
       display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
-      padding: 28px 20px 24px; overflow: hidden;
+      padding: 24px 20px 24px; overflow: hidden;
     }
 
     .candle-bar {
@@ -115,7 +111,7 @@
       width: 100%;
       max-width: 780px;
       text-align: center;
-      padding: 12px 20px;
+      padding: 10px 20px 14px;
       border-bottom: 1px solid rgba(212, 175, 55, 0.35);
       background-color: #000000;
       animation: titleZoomAndDock 4.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -123,22 +119,84 @@
 
     .welcome-splash-prefix {
       font-family: "Segoe UI", sans-serif;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       color: #ffffff;
+      opacity: 0.85;
       text-transform: uppercase;
-      letter-spacing: 3px;
+      letter-spacing: 3.5px;
       margin-bottom: 2px;
     }
 
-    .welcome-splash-brand {
-      font-family: "Segoe UI", sans-serif;
-      font-size: clamp(24px, 4.2vw, 38px);
-      font-weight: 900;
-      background: linear-gradient(90deg, #ffffff 0%, #FFD700 45%, #D4AF37 100%);
+    /* Estilo de brocha caligráfica urbana inspirado en la imagen de ENZOFX */
+    .enzofx-logo-wrap {
+      display: inline-flex;
+      align-items: baseline;
+      transform: skewX(-10deg);
+      filter: url(#brush-edge) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.95));
+      line-height: 1.02;
+      padding: 2px 8px;
+    }
+
+    .enzofx-part-white {
+      font-family: "Permanent Marker", "Brush Script MT", cursive;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: repeating-linear-gradient(
+        -14deg,
+        #FFFFFF 0px,
+        #FFFFFF 3px,
+        #D1D5DB 4px,
+        #FFFFFF 6px,
+        #E5E7EB 7px
+      );
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 20px rgba(255, 215, 0, 0.22);
+      -webkit-text-stroke: 1.1px #0B0C0E;
+      paint-order: stroke fill;
+    }
+
+    .enzofx-part-gold {
+      font-family: "Permanent Marker", "Brush Script MT", cursive;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #fff2a6 0%, #FFD700 42%, #D4AF37 80%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.1px #0B0C0E;
+      paint-order: stroke fill;
+    }
+
+    .enzofx-hero-size .enzofx-part-white,
+    .enzofx-hero-size .enzofx-part-gold {
+      font-size: clamp(38px, 6.2vw, 62px);
+    }
+
+    .enzofx-sidebar-size .enzofx-part-white,
+    .enzofx-sidebar-size .enzofx-part-gold {
+      font-size: 25px;
+    }
+
+    .enzofx-subline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 4.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .enzofx-subline-rule {
+      width: 48px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #D4AF37, #FFD700, #D4AF37, transparent);
     }
 
     .login-card {
@@ -154,15 +212,16 @@
       animation: formBoxAppear 0.75s cubic-bezier(0.22, 1, 0.36, 1) 3.2s forwards;
     }
 
+    /* Caligrafía fina y fluida que armoniza con la brocha gruesa de ENZOFX */
     .login-cursive-sub {
-      font-family: "Great Vibes", "Segoe Script", "Brush Script MT", cursive;
-      font-size: 26px;
+      font-family: "Alex Brush", "Segoe Script", cursive;
+      font-size: 30px;
       font-weight: 400;
       color: #FFD700;
-      text-shadow: 0 0 10px rgba(255, 215, 0, 0.32);
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.32);
       text-align: center;
       margin-bottom: 22px;
-      line-height: 1.25;
+      line-height: 1.2;
       letter-spacing: 0.4px;
     }
 
@@ -181,11 +240,6 @@
     .sidebar {
       width: 260px; background-color: #000000; border-right: 1px solid rgba(212, 175, 55, 0.35);
       display: flex; flex-direction: column; padding: 24px 16px; gap: 20px; flex-shrink: 0;
-    }
-    .brand-title {
-      font-size: 18px; font-weight: 900; letter-spacing: 0.8px;
-      background: linear-gradient(90deg, #ffffff 0%, #FFD700 55%, #D4AF37 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .sidebar-menu { display: flex; flex-direction: column; gap: 6px; }
     .tab-btn {
@@ -288,6 +342,15 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position: absolute; pointer-events: none;" aria-hidden="true">
+    <defs>
+      <filter id="brush-edge" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="3" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.35" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
   <div id="root" style="width: 100%; display: flex;"></div>
 
   <script type="text/babel">
@@ -502,13 +565,21 @@
             <div className="sparkle-star" style={{ top: '52%', left: '11%', '--size': '12px', '--dur': '5s', '--delay': '2.4s', '--dx': '12px', '--dy': '-24px' }} />
             <div className="sparkle-star" style={{ top: '48%', right: '12%', '--size': '14px', '--dur': '4.4s', '--delay': '1.5s', '--dx': '-12px', '--dy': '18px' }} />
 
-            {/* Viene desde atrás, se centra y a los 3.2s sube como encabezado fijo */}
+            {/* Encabezado: viene desde atrás, se centra y luego sube a quedar fijo */}
             <div className="welcome-header-dock">
               <div className="welcome-splash-prefix">¡Bienvenido a</div>
-              <div className="welcome-splash-brand">ENZO FX • SIN FILTRO</div>
+              <div className="enzofx-logo-wrap enzofx-hero-size">
+                <span className="enzofx-part-white">ENZO</span>
+                <span className="enzofx-part-gold">FX</span>
+              </div>
+              <div className="enzofx-subline">
+                <span className="enzofx-subline-rule" />
+                <span>SIN FILTRO</span>
+                <span className="enzofx-subline-rule" />
+              </div>
             </div>
 
-            {/* Único recuadro con la frase cursiva y los campos de acceso */}
+            {/* Único recuadro con la frase caligráfica armónica y los campos de acceso */}
             <div className="login-card">
               <div className="login-cursive-sub">Tu ventaja estadística y disciplina comienzan aquí.</div>
               <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -525,8 +596,11 @@
         <div className="app-layout" style={{ width: '100%' }}>
           <aside className="sidebar">
             <div>
-              <div style={{ fontSize: '10px', color: '#D4AF37', fontWeight: '800', letterSpacing: '1.2px' }}>ENZO FX • SIN FILTRO</div>
-              <div className="brand-title">JOURNAL DE TRADING</div>
+              <div className="enzofx-logo-wrap enzofx-sidebar-size">
+                <span className="enzofx-part-white">ENZO</span>
+                <span className="enzofx-part-gold">FX</span>
+              </div>
+              <div style={{ fontSize: '10px', color: '#D4AF37', fontWeight: '800', letterSpacing: '2px', marginTop: '6px' }}>SIN FILTRO • JOURNAL</div>
             </div>
             <nav className="sidebar-menu">
               <button className={`tab-btn ${activeTab === 'journal' ? 'active' : ''}`} onClick={() => setActiveTab('journal')}>Journal</button>
@@ -536,14 +610,14 @@
             <div className="sidebar-footer">
               <div className="gold-neon-text" style={{ fontWeight: 'bold' }}>¡Hola, {user.name}!</div>
               <button className="btn-logout" onClick={() => { authToken = null; setUser(null); }}>Cerrar Sesión</button>
-              <div style={{ color: '#D4AF37', fontWeight: 'bold' }}>ENZO FX • SIN FILTRO</div>
+              <div style={{ color: '#D4AF37', fontWeight: 'bold', letterSpacing: '1px' }}>ENZOFX • SIN FILTRO</div>
             </div>
           </aside>
 
           <main className="main-content">
             <header className="panel content-header">
               <div>
-                <div style={{ fontSize: '10px', color: '#D4AF37', fontWeight: '800', letterSpacing: '1.2px' }}>ENZO FX • SIN FILTRO • {currentDayLabel.toUpperCase()}</div>
+                <div style={{ fontSize: '10px', color: '#D4AF37', fontWeight: '800', letterSpacing: '1.2px' }}>ENZOFX • {currentDayLabel.toUpperCase()}</div>
                 <div className="gold-metallic-title" style={{ fontSize: '18px', fontWeight: '900', textTransform: 'uppercase' }}>{activeSectionName}</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
