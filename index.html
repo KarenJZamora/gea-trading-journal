@@ -22,16 +22,9 @@
       100% { transform: translate(-50%, -50%) rotate(360deg) scale(0.95); opacity: 0.45; }
     }
 
-    @keyframes sparkleTwinkle {
-      0%, 100% { transform: translate(0, 0) scale(0.35) rotate(0deg); opacity: 0.15; }
-      50% { transform: translate(var(--dx, 14px), var(--dy, -22px)) scale(1.25) rotate(90deg); opacity: 1; }
-    }
-
-    @keyframes candleRise {
-      0% { transform: translateY(45px); opacity: 0; }
-      20% { opacity: 0.35; }
-      80% { opacity: 0.35; }
-      100% { transform: translateY(-55px); opacity: 0; }
+    @keyframes candleOscillate {
+      0%, 100% { transform: translateY(18px); opacity: 0.28; }
+      50% { transform: translateY(-22px); opacity: 0.65; }
     }
 
     /* 1) Viene desde atrás, se enfoca en el centro y luego sube para quedar fijo arriba */
@@ -107,36 +100,30 @@
       animation: auraSpin 12s linear infinite;
     }
 
-    .candle-bar {
+    /* Velas japonesas estilo gráfico con mecha superior e inferior */
+    .jp-candle {
       position: absolute;
-      bottom: 12%;
-      width: 6px;
-      border-radius: 3px;
-      background: linear-gradient(180deg, #fde047 0%, rgba(245, 158, 11, 0.15) 100%);
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       pointer-events: none;
-      animation: candleRise 6.5s ease-in-out infinite;
+      z-index: 1;
+      animation: candleOscillate var(--cdur, 5.2s) ease-in-out var(--cdelay, 0s) infinite;
     }
-
-    .sparkle-star {
-      position: absolute;
-      width: var(--size, 14px);
-      height: var(--size, 14px);
-      pointer-events: none;
-      animation: sparkleTwinkle var(--dur, 4.2s) ease-in-out var(--delay, 0s) infinite;
+    .jp-wick {
+      width: 1.5px;
+      height: var(--wick-h, 16px);
+      background: var(--ccolor, #fde047);
+      opacity: 0.85;
     }
-    .sparkle-star::before,
-    .sparkle-star::after {
-      content: "";
-      position: absolute;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      border-radius: 999px;
-      background: radial-gradient(circle, #ffffff 0%, #fde047 55%, transparent 100%);
-      box-shadow: 0 0 12px #fde047, 0 0 22px rgba(245, 158, 11, 0.7);
+    .jp-body {
+      width: 10px;
+      height: var(--body-h, 34px);
+      border-radius: 2px;
+      border: 1px solid var(--ccolor, #fde047);
+      background: var(--cbg, rgba(253, 224, 71, 0.28));
+      box-shadow: 0 0 12px var(--cglow, rgba(253, 224, 71, 0.28));
     }
-    .sparkle-star::before { width: 100%; height: 2px; }
-    .sparkle-star::after { width: 2px; height: 100%; }
 
     .welcome-header-dock {
       position: relative;
@@ -342,6 +329,49 @@
       );
     }
 
+    function JapaneseCandlesBackdrop() {
+      const candles = [
+        { left: '8%', top: '26%', bodyH: '34px', wickH: '14px', dur: '4.8s', delay: '0s', tone: 'gold' },
+        { left: '14%', top: '42%', bodyH: '48px', wickH: '18px', dur: '5.6s', delay: '0.9s', tone: 'white' },
+        { left: '20%', top: '31%', bodyH: '28px', wickH: '12px', dur: '4.4s', delay: '1.7s', tone: 'gold' },
+        { left: '26%', top: '54%', bodyH: '42px', wickH: '16px', dur: '6.1s', delay: '0.5s', tone: 'white' },
+        { right: '26%', top: '28%', bodyH: '40px', wickH: '15px', dur: '5.2s', delay: '1.2s', tone: 'gold' },
+        { right: '20%', top: '46%', bodyH: '52px', wickH: '18px', dur: '4.9s', delay: '0.3s', tone: 'white' },
+        { right: '14%', top: '34%', bodyH: '32px', wickH: '14px', dur: '5.8s', delay: '1.9s', tone: 'gold' },
+        { right: '8%', top: '52%', bodyH: '44px', wickH: '16px', dur: '4.6s', delay: '0.7s', tone: 'white' }
+      ];
+
+      return (
+        <>
+          {candles.map((c, i) => {
+            const isGold = c.tone === 'gold';
+            return (
+              <div
+                key={i}
+                className="jp-candle"
+                style={{
+                  left: c.left,
+                  right: c.right,
+                  top: c.top,
+                  '--body-h': c.bodyH,
+                  '--wick-h': c.wickH,
+                  '--cdur': c.dur,
+                  '--cdelay': c.delay,
+                  '--ccolor': isGold ? '#fde047' : '#ffffff',
+                  '--cbg': isGold ? 'rgba(253, 224, 71, 0.28)' : 'rgba(255, 255, 255, 0.18)',
+                  '--cglow': isGold ? 'rgba(253, 224, 71, 0.32)' : 'rgba(255, 255, 255, 0.22)'
+                }}
+              >
+                <span className="jp-wick" />
+                <span className="jp-body" />
+                <span className="jp-wick" />
+              </div>
+            );
+          })}
+        </>
+      );
+    }
+
     function App() {
       const [user, setUser] = useState(null);
       const [activeTab, setActiveTab] = useState('journal');
@@ -351,6 +381,7 @@
       const [trades, setTrades] = useState([]);
       const [propFirms, setPropFirms] = useState([]);
       const [usdNews, setUsdNews] = useState([]);
+      const [newsMode, setNewsMode] = useState('today');
       const [newsStatus, setNewsStatus] = useState('idle');
       const [showAccountModal, setShowAccountModal] = useState(false);
       const [showMasterModal, setShowMasterModal] = useState(false);
@@ -393,6 +424,7 @@
           const data = await res.json();
           if (data.success && Array.isArray(data.events)) {
             setUsdNews(data.events);
+            setNewsMode(data.mode || 'today');
             setNewsStatus('ready');
           } else {
             setUsdNews([]);
@@ -495,25 +527,11 @@
         return week.reduce((sum, dayNum) => sum + getDayPnL(dayNum), 0);
       };
 
-      const todayDayOfWeek = currentDate.getDay();
-      const isWeekend = todayDayOfWeek === 0 || todayDayOfWeek === 6;
-
       if (!user) {
         return (
           <div id="login-overlay">
             <div className="login-aura" />
-
-            <div className="candle-bar" style={{ left: '14%', height: '38px', animationDelay: '0s' }} />
-            <div className="candle-bar" style={{ left: '22%', height: '62px', animationDelay: '1.3s' }} />
-            <div className="candle-bar" style={{ right: '20%', height: '52px', animationDelay: '2.1s' }} />
-            <div className="candle-bar" style={{ right: '12%', height: '74px', animationDelay: '0.8s' }} />
-
-            <div className="sparkle-star" style={{ top: '16%', left: '24%', '--size': '16px', '--dur': '3.8s', '--delay': '0s', '--dx': '18px', '--dy': '-16px' }} />
-            <div className="sparkle-star" style={{ top: '26%', right: '22%', '--size': '20px', '--dur': '4.6s', '--delay': '1.1s', '--dx': '-16px', '--dy': '-20px' }} />
-            <div className="sparkle-star" style={{ bottom: '22%', left: '20%', '--size': '18px', '--dur': '4.2s', '--delay': '1.8s', '--dx': '20px', '--dy': '14px' }} />
-            <div className="sparkle-star" style={{ bottom: '18%', right: '25%', '--size': '15px', '--dur': '3.5s', '--delay': '0.6s', '--dx': '-14px', '--dy': '-18px' }} />
-            <div className="sparkle-star" style={{ top: '52%', left: '11%', '--size': '12px', '--dur': '5s', '--delay': '2.4s', '--dx': '12px', '--dy': '-24px' }} />
-            <div className="sparkle-star" style={{ top: '48%', right: '12%', '--size': '14px', '--dur': '4.4s', '--delay': '1.5s', '--dx': '-12px', '--dy': '18px' }} />
+            <JapaneseCandlesBackdrop />
 
             {/* Viene desde atrás, se centra y luego sube como encabezado fijo */}
             <div className="welcome-header-dock">
@@ -805,7 +823,9 @@
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <div>
                     <h3 style={{ fontSize: '15px', fontWeight: 'bold', color: '#fde047' }}>🔔 Noticias USD (ForexFactory)</h3>
-                    <div style={{ fontSize: '10px', color: '#ffffff', opacity: 0.75, textTransform: 'capitalize' }}>{currentDayLabel}</div>
+                    <div style={{ fontSize: '10px', color: '#ffffff', opacity: 0.75, textTransform: 'capitalize' }}>
+                      {currentDayLabel} {newsMode === 'week' ? '• Próximos eventos de la semana' : ''}
+                    </div>
                   </div>
                   <button onClick={() => setShowNewsModal(false)} style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '16px', cursor: 'pointer' }}>✕</button>
                 </div>
@@ -818,21 +838,16 @@
                     usdNews.map((ev, i) => (
                       <div key={i} style={{ background: '#000000', padding: '10px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.25)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', color: '#fde047', marginBottom: '4px' }}>
-                          <span>{ev.impact || 'USD'}</span>
+                          <span>{ev.impact || 'USD'} {ev.dateLabel ? `(${ev.dateLabel})` : ''}</span>
                           <span style={{ color: '#ffffff' }}>{ev.time || ''}</span>
                         </div>
                         <div>{ev.title}</div>
                       </div>
                     ))
-                  ) : isWeekend ? (
-                    <div style={{ background: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.25)', textAlign: 'center' }}>
-                      <div style={{ color: '#fde047', fontWeight: 'bold', fontSize: '14px', marginBottom: '6px' }}>📅 Fin de Semana — Mercados Cerrados</div>
-                      <div style={{ color: '#ffffff', opacity: 0.78 }}>No hay publicaciones macroeconómicas USD hoy.</div>
-                    </div>
                   ) : (
                     <div style={{ background: '#000000', padding: '14px', borderRadius: '8px', border: '1px solid rgba(253, 224, 71, 0.25)', textAlign: 'center' }}>
-                      <div style={{ color: '#fde047', fontWeight: 'bold', marginBottom: '4px' }}>Sin eventos USD programados para hoy</div>
-                      <div style={{ color: '#ffffff', opacity: 0.78, fontSize: '11px' }}>No se encontraron publicaciones USD adicionales en ForexFactory para la fecha actual.</div>
+                      <div style={{ color: '#fde047', fontWeight: 'bold', marginBottom: '4px' }}>Sin eventos USD disponibles</div>
+                      <div style={{ color: '#ffffff', opacity: 0.78, fontSize: '11px' }}>No hay publicaciones USD pendientes en este momento.</div>
                     </div>
                   )}
                 </div>
