@@ -3,834 +3,410 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050505" />
+  <meta name="color-scheme" content="dark" />
   <title>ENZO FX • SIN FILTRO — Acceso</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500&family=Space+Grotesk:wght@700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #050505;
+      --bg: #050505;
       --card-bg: rgba(15, 15, 15, 0.75);
       --gold: #F5B800;
       --amber: #D99B00;
-      --gold-soft: rgba(245, 184, 0, 0.28);
       --gold-border: rgba(245, 184, 0, 0.42);
       --input-bg: rgba(10, 10, 12, 0.88);
       --input-border: rgba(255, 255, 255, 0.14);
-      --text-main: #F4F4F6;
-      --text-muted: #9A9CA6;
-      --font-display: 'Space Grotesk', sans-serif;
-      --font-tech: 'Chakra Petch', sans-serif;
-      --font-input: 'Plus Jakarta Sans', sans-serif;
+      --text: #F4F4F6;
+      --muted: #9A9CA6;
+      --danger: #FF6B6B;
+      --ok: #22c55e;
+      --f-display: 'Space Grotesk', system-ui, sans-serif;
+      --f-tech: 'Chakra Petch', system-ui, sans-serif;
+      --f-input: 'Plus Jakarta Sans', system-ui, sans-serif;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html,
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); }
     body {
-      min-height: 100%;
-      background-color: var(--bg-base);
-      color: var(--text-main);
-      font-family: var(--font-input);
-      overflow-x: hidden;
-    }
-
-    body {
-      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 28px 18px 92px;
+      color: var(--text);
+      font-family: var(--f-input);
+      overflow-x: hidden;
       background:
         radial-gradient(circle at 50% 48%, rgba(245, 184, 0, 0.13) 0%, rgba(217, 155, 0, 0.04) 34%, transparent 66%),
-        var(--bg-base);
+        var(--bg);
     }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-    /* Velas japonesas laterales minimalistas */
-    .candles-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .jp-candle {
+    /* Velas japonesas */
+    .candles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .candle {
       position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      animation: floatCandle var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+      display: flex; flex-direction: column; align-items: center;
+      animation: float var(--dur, 7s) ease-in-out var(--delay, 0s) infinite alternate;
+      will-change: transform, opacity;
+    }
+    .candle i { display: block; width: 1.5px; height: var(--wick, 16px); background: rgba(255, 255, 255, 0.16); }
+    .candle b { display: block; width: 8px; height: var(--h, 30px); border-radius: 2px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(28, 28, 32, 0.55); }
+    .candle.gold i { background: rgba(245, 184, 0, 0.34); }
+    .candle.gold b { border-color: rgba(245, 184, 0, 0.38); background: rgba(245, 184, 0, 0.08); }
+    @keyframes float {
+      from { transform: translateY(0); opacity: 0.45; }
+      to   { transform: translateY(-18px); opacity: 0.85; }
     }
 
-    .jp-wick {
-      width: 1.5px;
-      height: var(--wick-h, 16px);
-      background: var(--wick-color, rgba(255, 255, 255, 0.16));
-    }
+    /* Layout */
+    .shell { position: relative; z-index: 1; width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+    .top { width: 100%; text-align: center; padding-bottom: 16px; border-bottom: 1px solid rgba(245, 184, 0, 0.18); }
+    .top h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.35rem, 3.4vw, 2.05rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+    .brand { color: var(--gold); white-space: nowrap; }
 
-    .jp-body {
-      width: var(--body-w, 8px);
-      height: var(--body-h, 30px);
-      border-radius: 2px;
-      border: 1px solid var(--body-border, rgba(255, 255, 255, 0.14));
-      background: var(--body-fill, rgba(28, 28, 32, 0.55));
-    }
-
-    .jp-candle.gold .jp-wick {
-      background: rgba(245, 184, 0, 0.34);
-    }
-
-    .jp-candle.gold .jp-body {
-      border-color: rgba(245, 184, 0, 0.38);
-      background: rgba(245, 184, 0, 0.08);
-    }
-
-    @keyframes floatCandle {
-      0% {
-        transform: translateY(0px);
-        opacity: 0.45;
-      }
-      100% {
-        transform: translateY(-18px);
-        opacity: 0.85;
-      }
-    }
-
-    /* Contenedor principal */
-    .login-shell {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 560px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 24px;
-    }
-
-    /* Encabezado superior */
-    .top-header {
-      width: 100%;
-      text-align: center;
-      padding-bottom: 16px;
-      border-bottom: 1px solid rgba(245, 184, 0, 0.18);
-    }
-
-    .top-header h1 {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: clamp(1.35rem, 3.4vw, 2.05rem);
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-    }
-
-    .top-header .brand-highlight {
-      color: var(--gold);
-    }
-
-    /* Tarjeta Glassmorphism */
-    .login-card {
-      width: 100%;
-      max-width: 430px;
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-radius: 16px;
-      border: 1px solid var(--gold-border);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.75),
-        0 0 28px rgba(245, 184, 0, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    .card {
+      width: 100%; max-width: 430px;
       padding: 32px 28px;
+      background: var(--card-bg);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 28px rgba(245, 184, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
+    .card.shake { animation: shake 0.4s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
-    .card-subtitle {
-      font-family: var(--font-tech);
-      font-weight: 600;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--text-muted);
-      text-align: center;
-      line-height: 1.55;
-      margin-bottom: 26px;
-    }
+    .tech { font-family: var(--f-tech); text-transform: uppercase; letter-spacing: 1.5px; }
+    .subtitle { font-weight: 600; font-size: 0.74rem; line-height: 1.55; color: var(--muted); text-align: center; margin-bottom: 26px; }
 
-    .login-form {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .field-label {
-      font-family: var(--font-tech);
-      font-weight: 600;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--text-main);
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .form-input {
-      width: 100%;
-      height: 46px;
-      padding: 0 44px 0 14px;
+    form { display: flex; flex-direction: column; gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .label { font-weight: 600; font-size: 0.75rem; }
+    .wrap { position: relative; display: flex; align-items: center; }
+    .input {
+      width: 100%; height: 46px; padding: 0 44px 0 14px;
       background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      border-radius: 10px;
-      color: var(--text-main);
-      font-family: var(--font-input);
-      font-size: 0.94rem;
-      font-weight: 400;
+      border: 1px solid var(--input-border); border-radius: 10px;
+      color: var(--text); font: 400 1rem var(--f-input); /* 16px evita el zoom en iOS */
       outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      transition: border-color .2s, box-shadow .2s, background-color .2s;
     }
+    .input::placeholder { color: rgba(154, 156, 166, 0.55); }
+    .input:focus { border-color: var(--gold); background: rgba(14, 14, 17, 0.96); box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.16), 0 0 14px rgba(245, 184, 0, 0.2); }
+    .input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.14); }
+    .error { min-height: 0; font-size: 0.78rem; color: var(--danger); }
+    .hint { font-size: 0.76rem; color: var(--gold); }
 
-    .form-input::placeholder {
-      color: rgba(154, 156, 166, 0.5);
+    .eye {
+      position: absolute; right: 8px; width: 34px; height: 34px;
+      display: grid; place-items: center;
+      background: transparent; border: 0; border-radius: 6px;
+      color: var(--muted); cursor: pointer;
+      transition: color .2s, background-color .2s;
     }
+    .eye:hover { color: var(--gold); background: rgba(245, 184, 0, 0.08); }
+    .eye svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .eye .off { display: none; }
+    .eye[aria-pressed="true"] .on { display: none; }
+    .eye[aria-pressed="true"] .off { display: block; }
 
-    .form-input:focus {
-      border-color: var(--gold);
-      background: rgba(14, 14, 17, 0.96);
-      box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.16), 0 0 14px rgba(245, 184, 0, 0.2);
+    .options { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-top: -2px; }
+    .remember { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; transition: color .2s; }
+    .remember:hover { color: var(--text); }
+    .check {
+      -webkit-appearance: none; appearance: none;
+      width: 16px; height: 16px; border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(12, 12, 14, 0.9);
+      display: grid; place-items: center; cursor: pointer; transition: all .18s;
     }
+    .check:checked { background: linear-gradient(135deg, var(--gold), var(--amber)); border-color: var(--gold); }
+    .check:checked::after { content: ""; width: 4px; height: 8px; border: solid #050505; border-width: 0 2px 2px 0; transform: rotate(42deg) translate(-0.5px, -0.5px); }
+    .forgot { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .forgot:hover { color: var(--gold); text-decoration: underline; }
 
-    .toggle-password-btn {
-      position: absolute;
-      right: 10px;
-      width: 30px;
-      height: 30px;
-      display: grid;
-      place-items: center;
-      background: transparent;
-      border: none;
-      border-radius: 6px;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .toggle-password-btn:hover {
-      color: var(--gold);
-      background: rgba(245, 184, 0, 0.08);
-    }
-
-    .toggle-password-btn svg {
-      width: 18px;
-      height: 18px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    /* Fila de opciones extra */
-    .form-options {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-top: -2px;
-    }
-
-    .remember-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      user-select: none;
-      color: var(--text-muted);
-      transition: color 0.2s ease;
-    }
-
-    .remember-label:hover {
-      color: var(--text-main);
-    }
-
-    .remember-checkbox {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 16px;
-      height: 16px;
-      border-radius: 4px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(12, 12, 14, 0.9);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .remember-checkbox:checked {
-      background: linear-gradient(135deg, var(--gold), var(--amber));
-      border-color: var(--gold);
-    }
-
-    .remember-checkbox:checked::after {
-      content: "";
-      width: 4px;
-      height: 8px;
-      border: solid #050505;
-      border-width: 0 2px 2px 0;
-      transform: rotate(42deg) translate(-0.5px, -0.5px);
-    }
-
-    .forgot-link {
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    .forgot-link:hover {
-      color: var(--gold);
-      text-decoration: underline;
-    }
-
-    /* Botón principal */
-    .submit-btn {
-      margin-top: 6px;
-      width: 100%;
-      height: 48px;
-      border: none;
-      border-radius: 10px;
+    .submit {
+      margin-top: 6px; width: 100%; height: 48px;
+      border: 0; border-radius: 10px;
       background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 100%);
-      color: #050505;
-      font-family: var(--font-tech);
-      font-weight: 700;
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
+      color: #050505; font: 700 0.85rem var(--f-tech);
       cursor: pointer;
       box-shadow: 0 6px 20px rgba(217, 155, 0, 0.25);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      transition: transform .2s, box-shadow .2s, filter .2s;
     }
+    .submit:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 10px 28px rgba(245, 184, 0, 0.42); }
+    .submit:active:not(:disabled) { transform: translateY(0); }
+    .submit:disabled { cursor: wait; filter: saturate(0.6) brightness(0.85); }
+    .submit .spin { display: none; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid rgba(5, 5, 5, 0.3); border-top-color: #050505; border-radius: 50%; animation: rot .7s linear infinite; }
+    .submit:disabled .spin { display: inline-block; }
+    @keyframes rot { to { transform: rotate(360deg); } }
 
-    .submit-btn:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.06);
-      box-shadow: 0 10px 28px rgba(245, 184, 0, 0.42);
-    }
+    .feedback { min-height: 18px; font-size: 0.8rem; text-align: center; color: var(--gold); }
+    .feedback.err { color: var(--danger); }
 
-    .submit-btn:active {
-      transform: translateY(0);
-    }
-
-    .form-feedback {
-      min-height: 18px;
-      font-size: 0.8rem;
-      text-align: center;
-      color: var(--gold);
-    }
-
-    /* Widget flotante World Clock */
-    .world-clock-widget {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 10px;
-    }
-
-    .world-clock-panel {
-      width: 264px;
-      background: rgba(12, 12, 14, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--gold-border);
-      border-radius: 14px;
-      padding: 14px;
+    /* World Clock */
+    .clock { position: fixed; right: 20px; bottom: 20px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .panel {
+      width: 272px; padding: 14px;
+      background: rgba(12, 12, 14, 0.94);
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      border: 1px solid var(--gold-border); border-radius: 14px;
       box-shadow: 0 16px 38px rgba(0, 0, 0, 0.8), 0 0 20px rgba(245, 184, 0, 0.12);
-      opacity: 0;
-      transform: translateY(8px) scale(0.98);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      opacity: 0; visibility: hidden; transform: translateY(8px) scale(0.98);
+      transition: opacity .2s, transform .2s, visibility .2s;
     }
+    .clock.open .panel { opacity: 1; visibility: visible; transform: none; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.7rem; color: var(--gold); }
+    .utc { font-family: var(--f-input); letter-spacing: 0; text-transform: none; color: var(--muted); }
+    .sessions { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+    .row { display: flex; align-items: center; justify-content: space-between; padding: 7px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+    .row-left { display: flex; align-items: center; gap: 9px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #6b7280; flex-shrink: 0; }
+    .row.open .dot { background: var(--ok); box-shadow: 0 0 8px rgba(34, 197, 94, 0.85); }
+    .s-name { font-size: 0.82rem; font-weight: 500; }
+    .s-state { font-size: 0.7rem; color: var(--muted); }
+    .s-time { font: 600 0.8rem var(--f-tech); font-variant-numeric: tabular-nums; }
+    .panel-foot { margin-top: 10px; font-size: 0.66rem; color: var(--muted); line-height: 1.4; }
 
-    .world-clock-widget.open .world-clock-panel {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      pointer-events: auto;
-    }
-
-    .clock-panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      margin-bottom: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      font-family: var(--font-tech);
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--gold);
-    }
-
-    .utc-badge {
-      font-family: var(--font-input);
-      letter-spacing: 0;
-      text-transform: none;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-
-    .sessions-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .session-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 8px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .session-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .status-dot.open {
-      background: #22c55e;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
-    }
-
-    .status-dot.closed {
-      background: #6b7280;
-    }
-
-    .session-name {
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text-main);
-    }
-
-    .session-state {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-    }
-
-    .session-time {
-      font-family: var(--font-tech);
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .world-clock-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      height: 38px;
-      padding: 0 16px;
-      border-radius: 999px;
-      border: 1px solid var(--gold-border);
-      background: rgba(14, 14, 16, 0.88);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--text-main);
-      font-family: var(--font-tech);
-      font-weight: 600;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      cursor: pointer;
+    .pill {
+      display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 16px;
+      border: 1px solid var(--gold-border); border-radius: 999px;
+      background: rgba(14, 14, 16, 0.9);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      color: var(--text); font-weight: 600; font-size: 0.74rem; cursor: pointer;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 14px rgba(245, 184, 0, 0.14);
-      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .pill:hover { border-color: var(--gold); transform: translateY(-1px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75), 0 0 20px rgba(245, 184, 0, 0.28); }
+    .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 1.8s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75); }
+      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
 
-    .world-clock-pill:hover {
-      border-color: var(--gold);
-      transform: translateY(-1px);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.75), 0 0 20px rgba(245, 184, 0, 0.28);
-    }
-
-    .live-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
-      animation: pulseGreen 1.8s infinite;
-    }
-
-    @keyframes pulseGreen {
-      0% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
-      }
-      70% {
-        box-shadow: 0 0 0 7px rgba(34, 197, 94, 0);
-      }
-      100% {
-        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
-      }
-    }
-
-    /* Responsivo */
-    @media (max-width: 768px) {
-      .jp-candle.far-edge {
-        display: none;
-      }
-    }
-
+    @media (max-width: 768px) { .candle.far { display: none; } }
     @media (max-width: 480px) {
-      body {
-        padding: 20px 14px 88px;
-        justify-content: flex-start;
-        padding-top: 32px;
-      }
-
-      .login-card {
-        padding: 24px 20px;
-        border-radius: 14px;
-      }
-
-      .card-subtitle {
-        letter-spacing: 1.1px;
-        margin-bottom: 20px;
-      }
-
-      .form-options {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .world-clock-widget {
-        right: 14px;
-        bottom: 14px;
-      }
-
-      .world-clock-panel {
-        width: calc(100vw - 28px);
-        max-width: 280px;
-      }
+      body { justify-content: flex-start; padding: 32px 14px 88px; }
+      .card { padding: 24px 20px; border-radius: 14px; }
+      .subtitle { letter-spacing: 1.1px; margin-bottom: 20px; }
+      .clock { right: 14px; bottom: 14px; }
+      .panel { width: calc(100vw - 28px); max-width: 300px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
 <body>
-  <!-- Velas japonesas laterales -->
-  <div class="candles-layer" aria-hidden="true">
-    <!-- Izquierda -->
-    <div class="jp-candle gold" style="left: 4%; top: 16%; --body-h: 34px; --wick-h: 16px; --dur: 6.8s; --delay: 0s;">
-      <span class="jp-wick"></span>
-      <span class="jp-body"></span>
-      <span class="jp-wick"></span>
-    </div>
-    <div class="jp-candle" style="left: 9%; top: 38%; --body-h: 46px; --wick-h: 14px; --dur: 8.2s; --delay: 1.2s;">
-      <span class="jp-wick"></span>
-      <span class="jp-body"></span>
-      <span class="jp-wick"></span>
-    </div>
-    <div class="jp-candle gold far-edge" style="left: 14%; top: 62%; --body-h: 26px; --wick-h: 18px; --dur: 7.4s; --delay: 2.1s;">
-      <span class="jp-wick"></span>
-      <span class="jp-body"></span>
-      <span class="jp-wick"></span>
-    </div>
-    <div class="jp-candle far-edge" style="left: 6%; top: 78%; --body-h: 38px; --wick-h: 12px; --dur: 9s; --delay: 0.6s;">
-      <span class="jp-wick"></span>
-      <span class="jp-body"></span>
-      <span class="jp-wick"></span>
-    </div>
-
-    <!-- Derecha -->
-    <div class="jp-candle" style="right: 5%; top: 20%; --body-h: 42px; --wick-h: 15px; --dur: 7.6s; --delay: 0.8s;">
-      <span class="jp-wick"></span>
-      <span class="jp-body"></span>
-      <span class="jp-wick"></span>
-    </div>
-    <div class="jp-candle gold" style="right: 10%; top: 44%; --body-h: 30px; --wick-h: 17px; --dur: 8.5s; --delay: 1.7s;">
-      <span class="jp-wick"></span>
-      <span class="jp-body"></span>
-      <span class="jp-wick"></span>
-    </div>
-    <div class="jp-candle far-edge" style="right: 15%; top: 66%; --body-h: 48px; --wick-h: 14px; --dur: 6.9s; --delay: 2.4s;">
-      <span class="jp-wick"></span>
-      <span class="jp-body"></span>
-      <span class="jp-wick"></span>
-    </div>
-    <div class="jp-candle gold far-edge" style="right: 6%; top: 82%; --body-h: 28px; --wick-h: 13px; --dur: 8.8s; --delay: 1.1s;">
-      <span class="jp-wick"></span>
-      <span class="jp-body"></span>
-      <span class="jp-wick"></span>
-    </div>
+  <div class="candles" aria-hidden="true">
+    <div class="candle gold" style="left:4%;  top:16%; --h:34px; --wick:16px; --dur:6.8s; --delay:0s;"><i></i><b></b><i></i></div>
+    <div class="candle"      style="left:9%;  top:38%; --h:46px; --wick:14px; --dur:8.2s; --delay:1.2s;"><i></i><b></b><i></i></div>
+    <div class="candle gold far" style="left:14%; top:62%; --h:26px; --wick:18px; --dur:7.4s; --delay:2.1s;"><i></i><b></b><i></i></div>
+    <div class="candle far"  style="left:6%;  top:78%; --h:38px; --wick:12px; --dur:9s;   --delay:.6s;"><i></i><b></b><i></i></div>
+    <div class="candle"      style="right:5%; top:20%; --h:42px; --wick:15px; --dur:7.6s; --delay:.8s;"><i></i><b></b><i></i></div>
+    <div class="candle gold" style="right:10%; top:44%; --h:30px; --wick:17px; --dur:8.5s; --delay:1.7s;"><i></i><b></b><i></i></div>
+    <div class="candle far"  style="right:15%; top:66%; --h:48px; --wick:14px; --dur:6.9s; --delay:2.4s;"><i></i><b></b><i></i></div>
+    <div class="candle gold far" style="right:6%; top:82%; --h:28px; --wick:13px; --dur:8.8s; --delay:1.1s;"><i></i><b></b><i></i></div>
   </div>
 
-  <main class="login-shell">
-    <header class="top-header">
-      <h1>
-        ¡Bienvenido a <span class="brand-highlight">ENZO FX • SIN FILTRO</span>
-      </h1>
+  <main class="shell">
+    <header class="top">
+      <h1>¡Bienvenido a <span class="brand">ENZO FX • SIN FILTRO</span></h1>
     </header>
 
-    <section class="login-card" aria-label="Inicio de sesión">
-      <p class="card-subtitle">TU VENTAJA ESTADÍSTICA Y DISCIPLINA COMIENZAN AQUÍ.</p>
+    <section class="card" id="card" aria-labelledby="cardTitle">
+      <p class="subtitle tech" id="cardTitle">Tu ventaja estadística y disciplina comienzan aquí.</p>
 
-      <form id="loginForm" class="login-form" novalidate>
-        <div class="field-group">
-          <label for="username" class="field-label">USUARIO</label>
-          <div class="input-wrapper">
-            <input
-              type="text"
-              id="username"
-              name="username"
-              class="form-input"
-              placeholder="Ingresa tu usuario"
-              autocomplete="username"
-              required
-            />
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="username" class="label tech">Usuario</label>
+          <div class="wrap">
+            <input class="input" type="text" id="username" name="username" placeholder="Ingresa tu usuario"
+              autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="userError" />
           </div>
+          <div class="error" id="userError" role="alert"></div>
         </div>
 
-        <div class="field-group">
-          <label for="password" class="field-label">CONTRASEÑA</label>
-          <div class="input-wrapper">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              class="form-input"
-              placeholder="Ingresa tu contraseña"
-              autocomplete="current-password"
-              required
-            />
-            <button
-              type="button"
-              id="togglePassword"
-              class="toggle-password-btn"
-              aria-label="Mostrar contraseña"
-              aria-pressed="false"
-            >
-              <!-- Ojo abierto -->
-              <svg id="eyeOpenIcon" viewBox="0 0 24 24">
-                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-              <!-- Ojo tachado -->
-              <svg id="eyeClosedIcon" viewBox="0 0 24 24" style="display: none;">
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94"></path>
-                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19"></path>
-                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
+        <div class="field">
+          <label for="password" class="label tech">Contraseña</label>
+          <div class="wrap">
+            <input class="input" type="password" id="password" name="password" placeholder="Ingresa tu contraseña"
+              autocomplete="current-password" required aria-describedby="passError capsHint" />
+            <button type="button" id="togglePassword" class="eye" aria-label="Mostrar contraseña" aria-pressed="false">
+              <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
             </button>
           </div>
+          <div class="hint" id="capsHint" role="status" hidden>Bloq Mayús está activado.</div>
+          <div class="error" id="passError" role="alert"></div>
         </div>
 
-        <div class="form-options">
-          <label class="remember-label">
-            <input type="checkbox" id="rememberMe" name="rememberMe" class="remember-checkbox" />
-            <span>Recordarme</span>
+        <div class="options">
+          <label class="remember">
+            <input type="checkbox" id="rememberMe" class="check" />
+            <span>Recordar mi usuario</span>
           </label>
-          <a href="#recuperar" id="forgotPasswordLink" class="forgot-link">¿Olvidaste tu contraseña?</a>
+          <a href="#recuperar" id="forgotLink" class="forgot">¿Olvidaste tu contraseña?</a>
         </div>
 
-        <button type="submit" class="submit-btn">INGRESAR AL SISTEMA</button>
-        <div id="formFeedback" class="form-feedback" role="status" aria-live="polite"></div>
+        <button type="submit" id="submitBtn" class="submit tech"><span class="spin" aria-hidden="true"></span><span id="submitText">Ingresar al sistema</span></button>
+        <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
       </form>
     </section>
   </main>
 
-  <!-- Widget flotante World Clock -->
-  <aside id="worldClockWidget" class="world-clock-widget" aria-label="Sesiones de mercado Forex">
-    <div id="worldClockPanel" class="world-clock-panel" role="region" aria-label="Horarios de sesiones">
-      <div class="clock-panel-header">
-        <span>Forex Sessions</span>
-        <span id="utcClockText" class="utc-badge">00:00 UTC</span>
-      </div>
-      <div id="sessionsList" class="sessions-list"></div>
+  <aside id="clock" class="clock" aria-label="Sesiones de mercado Forex">
+    <div id="panel" class="panel" role="region" aria-label="Horarios de sesiones">
+      <div class="panel-head tech"><span>Forex Sessions</span><span id="utc" class="utc">--:-- UTC</span></div>
+      <ul id="sessions" class="sessions"></ul>
+      <p class="panel-foot">Horario regular 08:00–17:00 hora local (Tokio 09:00–18:00), lunes a viernes. Se ajusta solo al cambio de horario.</p>
     </div>
-
-    <button
-      type="button"
-      id="worldClockBtn"
-      class="world-clock-pill"
-      aria-expanded="false"
-      aria-controls="worldClockPanel"
-    >
-      <span class="live-pulse" aria-hidden="true"></span>
-      <span>World Clock</span>
+    <button type="button" id="pill" class="pill tech" aria-expanded="false" aria-controls="panel">
+      <span class="pulse" aria-hidden="true"></span><span>World Clock</span>
     </button>
   </aside>
 
   <script>
-    // Mostrar / ocultar contraseña
-    const passwordInput = document.getElementById('password');
-    const togglePasswordBtn = document.getElementById('togglePassword');
-    const eyeOpenIcon = document.getElementById('eyeOpenIcon');
-    const eyeClosedIcon = document.getElementById('eyeClosedIcon');
+    (() => {
+      const $ = (id) => document.getElementById(id);
 
-    togglePasswordBtn.addEventListener('click', () => {
-      const isHidden = passwordInput.type === 'password';
-      passwordInput.type = isHidden ? 'text' : 'password';
-      togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
-      togglePasswordBtn.setAttribute(
-        'aria-label',
-        isHidden ? 'Ocultar contraseña' : 'Mostrar contraseña'
-      );
-      eyeOpenIcon.style.display = isHidden ? 'none' : 'block';
-      eyeClosedIcon.style.display = isHidden ? 'block' : 'none';
-    });
+      /* ---------- Contraseña: mostrar / ocultar + aviso de Bloq Mayús ---------- */
+      const user = $('username'), pass = $('password'), eye = $('togglePassword');
+      eye.addEventListener('click', () => {
+        const show = pass.type === 'password';
+        pass.type = show ? 'text' : 'password';
+        eye.setAttribute('aria-pressed', String(show));
+        eye.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+        pass.focus();
+      });
+      const caps = $('capsHint');
+      const checkCaps = (e) => { caps.hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
+      pass.addEventListener('keydown', checkCaps);
+      pass.addEventListener('keyup', checkCaps);
+      pass.addEventListener('blur', () => { caps.hidden = true; });
 
-    // Interacción base del formulario
-    const loginForm = document.getElementById('loginForm');
-    const formFeedback = document.getElementById('formFeedback');
-    const forgotPasswordLink = document.getElementById('forgotPasswordLink');
+      /* ---------- Recordar usuario (solo el usuario, nunca la contraseña) ---------- */
+      const remember = $('rememberMe'), KEY = 'enzofx_user';
+      try {
+        const saved = localStorage.getItem(KEY);
+        if (saved) { user.value = saved; remember.checked = true; }
+      } catch (_) { /* almacenamiento no disponible */ }
 
-    loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const userVal = document.getElementById('username').value.trim();
-      const passVal = passwordInput.value;
+      /* ---------- Formulario ---------- */
+      const form = $('loginForm'), card = $('card'), fb = $('feedback');
+      const btn = $('submitBtn'), btnText = $('submitText');
+      const userErr = $('userError'), passErr = $('passError');
 
-      if (!userVal || !passVal) {
-        formFeedback.textContent = 'Completa usuario y contraseña para continuar.';
-        return;
+      const setError = (input, box, msg) => {
+        box.textContent = msg;
+        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      };
+      [user, pass].forEach((el) => el.addEventListener('input', () => {
+        setError(el, el === user ? userErr : passErr, '');
+        fb.textContent = ''; fb.classList.remove('err');
+      }));
+
+      // Punto de integración: reemplaza por tu llamada real (fetch a tu API).
+      async function authenticate(username, password) {
+        await new Promise((r) => setTimeout(r, 900));
+        return { ok: true };
       }
 
-      formFeedback.textContent = 'Credenciales listas para autenticar en el sistema.';
-    });
-
-    forgotPasswordLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      formFeedback.textContent = 'Contacta al administrador para restablecer tu acceso.';
-    });
-
-    // World Clock en tiempo real (UTC)
-    const widget = document.getElementById('worldClockWidget');
-    const pillBtn = document.getElementById('worldClockBtn');
-    const sessionsList = document.getElementById('sessionsList');
-    const utcClockText = document.getElementById('utcClockText');
-
-    let hoverCloseTimer = null;
-
-    const openClock = () => {
-      clearTimeout(hoverCloseTimer);
-      widget.classList.add('open');
-      pillBtn.setAttribute('aria-expanded', 'true');
-    };
-
-    const scheduleCloseClock = () => {
-      hoverCloseTimer = setTimeout(() => {
-        if (!pillBtn.dataset.pinned) {
-          widget.classList.remove('open');
-          pillBtn.setAttribute('aria-expanded', 'false');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const u = user.value.trim(), p = pass.value;
+        setError(user, userErr, u ? '' : 'Escribe tu usuario.');
+        setError(pass, passErr, p ? '' : 'Escribe tu contraseña.');
+        if (!u || !p) {
+          card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+          (u ? pass : user).focus();
+          return;
         }
-      }, 180);
-    };
 
-    widget.addEventListener('mouseenter', openClock);
-    widget.addEventListener('mouseleave', scheduleCloseClock);
+        btn.disabled = true; btnText.textContent = 'Verificando…';
+        fb.classList.remove('err'); fb.textContent = '';
+        try {
+          const res = await authenticate(u, p);
+          try { remember.checked ? localStorage.setItem(KEY, u) : localStorage.removeItem(KEY); } catch (_) {}
+          fb.textContent = res.ok ? 'Acceso verificado. Redirigiendo…' : 'Usuario o contraseña incorrectos.';
+          if (!res.ok) fb.classList.add('err');
+        } catch (_) {
+          fb.classList.add('err');
+          fb.textContent = 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.';
+        } finally {
+          btn.disabled = false; btnText.textContent = 'Ingresar al sistema';
+        }
+      });
 
-    pillBtn.addEventListener('click', () => {
-      const isPinned = pillBtn.dataset.pinned === 'true';
-      if (isPinned) {
-        delete pillBtn.dataset.pinned;
-        widget.classList.remove('open');
-        pillBtn.setAttribute('aria-expanded', 'false');
-      } else {
-        pillBtn.dataset.pinned = 'true';
-        openClock();
+      $('forgotLink').addEventListener('click', (e) => {
+        e.preventDefault();
+        fb.classList.remove('err');
+        fb.textContent = 'Contacta al administrador para restablecer tu acceso.';
+      });
+
+      /* ---------- World Clock ---------- */
+      const widget = $('clock'), pill = $('pill'), list = $('sessions'), utcText = $('utc');
+      let pinned = false, closeTimer;
+
+      const setOpen = (open) => {
+        widget.classList.toggle('open', open);
+        pill.setAttribute('aria-expanded', String(open));
+      };
+      const canHover = matchMedia('(hover: hover)').matches;
+      if (canHover) {
+        widget.addEventListener('mouseenter', () => { clearTimeout(closeTimer); setOpen(true); });
+        widget.addEventListener('mouseleave', () => { closeTimer = setTimeout(() => { if (!pinned) setOpen(false); }, 180); });
       }
-    });
+      pill.addEventListener('click', () => { pinned = !pinned; setOpen(pinned); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && widget.classList.contains('open')) { pinned = false; setOpen(false); pill.focus(); } });
+      document.addEventListener('pointerdown', (e) => { if (pinned && !widget.contains(e.target)) { pinned = false; setOpen(false); } });
 
-    // Horarios de referencia en UTC (horas enteras estándar)
-    const forexSessions = [
-      { name: 'Nueva York', timeZone: 'America/New_York', startUtc: 13, endUtc: 22 },
-      { name: 'Londres', timeZone: 'Europe/London', startUtc: 8, endUtc: 17 },
-      { name: 'Tokio', timeZone: 'Asia/Tokyo', startUtc: 0, endUtc: 9 },
-      { name: 'Sídney', timeZone: 'Australia/Sydney', startUtc: 22, endUtc: 7 }
-    ];
+      // Horas locales de cada plaza: el cambio de horario (DST) se calcula solo con Intl.
+      const SESSIONS = [
+        { name: 'Nueva York', tz: 'America/New_York', from: 8, to: 17 },
+        { name: 'Londres',    tz: 'Europe/London',    from: 8, to: 17 },
+        { name: 'Tokio',      tz: 'Asia/Tokyo',       from: 9, to: 18 },
+        { name: 'Sídney',     tz: 'Australia/Sydney', from: 8, to: 17 }
+      ];
+      const fmt = SESSIONS.map((s) => new Intl.DateTimeFormat('en-GB', {
+        timeZone: s.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      }));
 
-    function isSessionOpenUtc(utcDecimalHour, startUtc, endUtc, dayOfWeek) {
-      // Cierre de fin de semana Forex (viernes tras 22:00 UTC hasta domingo 22:00 UTC)
-      if (dayOfWeek === 6) return false;
-      if (dayOfWeek === 0 && utcDecimalHour < 22) return false;
-      if (dayOfWeek === 5 && utcDecimalHour >= 22) return false;
+      list.innerHTML = SESSIONS.map((s) => `
+        <li class="row">
+          <div class="row-left">
+            <span class="dot" aria-hidden="true"></span>
+            <div><div class="s-name">${s.name}</div><div class="s-state">Cerrada</div></div>
+          </div>
+          <span class="s-time">--:--</span>
+        </li>`).join('');
+      const rows = [...list.children];
 
-      if (startUtc < endUtc) {
-        return utcDecimalHour >= startUtc && utcDecimalHour < endUtc;
+      function tick() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        utcText.textContent = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())} UTC`;
+
+        SESSIONS.forEach((s, i) => {
+          const parts = Object.fromEntries(fmt[i].formatToParts(now).map((p) => [p.type, p.value]));
+          const h = +parts.hour, m = +parts.minute;
+          const weekday = !['Sat', 'Sun'].includes(parts.weekday);
+          const dec = h + m / 60;
+          const open = weekday && dec >= s.from && dec < s.to;
+          const row = rows[i];
+          row.classList.toggle('open', open);
+          row.querySelector('.s-state').textContent = open ? 'Abierta' : 'Cerrada';
+          row.querySelector('.s-time').textContent = `${pad(h)}:${pad(m)}`;
+        });
       }
-      // Cruza medianoche UTC (ej. Sídney 22:00 -> 07:00)
-      return utcDecimalHour >= startUtc || utcDecimalHour < endUtc;
-    }
-
-    function renderWorldClock() {
-      const now = new Date();
-      const utcHours = now.getUTCHours();
-      const utcMinutes = now.getUTCMinutes();
-      const utcDecimal = utcHours + utcMinutes / 60;
-      const utcDay = now.getUTCDay();
-
-      utcClockText.textContent = `${String(utcHours).padStart(2, '0')}:${String(utcMinutes).padStart(2, '0')} UTC`;
-
-      sessionsList.innerHTML = forexSessions
-        .map((session) => {
-          const isOpen = isSessionOpenUtc(utcDecimal, session.startUtc, session.endUtc, utcDay);
-          const localTime = now.toLocaleTimeString('es-ES', {
-            timeZone: session.timeZone,
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false
-          });
-
-          return `
-            <div class="session-row">
-              <div class="session-left">
-                <span class="status-dot ${isOpen ? 'open' : 'closed'}" aria-hidden="true"></span>
-                <div>
-                  <div class="session-name">${session.name}</div>
-                  <div class="session-state">${isOpen ? 'Abierta' : 'Cerrada'}</div>
-                </div>
-              </div>
-              <span class="session-time">${localTime}</span>
-            </div>
-          `;
-        })
-        .join('');
-    }
-
-    renderWorldClock();
-    setInterval(renderWorldClock, 1000);
+      tick();
+      setInterval(() => { if (!document.hidden) tick(); }, 1000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+    })();
   </script>
 </body>
 </html>
