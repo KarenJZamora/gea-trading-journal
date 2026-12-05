@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#050505" />
   <meta name="color-scheme" content="dark" />
-  <title>ENZO FX • SIN FILTRO — Acceso</title>
+  <title>ENZO FX • SIN FILTRO — Journal de Trading</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     :root {
       --bg: #050505;
@@ -26,26 +29,35 @@
       --f-tech: 'Chakra Petch', system-ui, sans-serif;
       --f-input: 'Plus Jakarta Sans', system-ui, sans-serif;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { background: var(--bg); }
     body {
       min-height: 100vh;
       min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--f-input);
+      overflow-x: hidden;
+    }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    /* ================= PANTALLA DE ACCESO (ENZO FX) ================= */
+    .login-screen {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 28px 18px 92px;
-      color: var(--text);
-      font-family: var(--f-input);
-      overflow-x: hidden;
+      position: relative;
       background:
         radial-gradient(circle at 50% 48%, rgba(245, 184, 0, 0.13) 0%, rgba(217, 155, 0, 0.04) 34%, transparent 66%),
         var(--bg);
     }
-    :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-    /* Velas japonesas */
     .candles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
     .candle {
       position: absolute;
@@ -62,7 +74,6 @@
       to   { transform: translateY(-18px); opacity: 0.85; }
     }
 
-    /* Layout */
     .shell { position: relative; z-index: 1; width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
     .top { width: 100%; text-align: center; padding-bottom: 16px; border-bottom: 1px solid rgba(245, 184, 0, 0.18); }
     .top h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.35rem, 3.4vw, 2.05rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
@@ -83,7 +94,7 @@
     .tech { font-family: var(--f-tech); text-transform: uppercase; letter-spacing: 1.5px; }
     .subtitle { font-weight: 600; font-size: 0.74rem; line-height: 1.55; color: var(--muted); text-align: center; margin-bottom: 26px; }
 
-    form { display: flex; flex-direction: column; gap: 18px; }
+    .login-form { display: flex; flex-direction: column; gap: 18px; }
     .field { display: flex; flex-direction: column; gap: 8px; }
     .label { font-weight: 600; font-size: 0.75rem; }
     .wrap { position: relative; display: flex; align-items: center; }
@@ -91,7 +102,7 @@
       width: 100%; height: 46px; padding: 0 44px 0 14px;
       background: var(--input-bg);
       border: 1px solid var(--input-border); border-radius: 10px;
-      color: var(--text); font: 400 1rem var(--f-input); /* 16px evita el zoom en iOS */
+      color: var(--text); font: 400 1rem var(--f-input);
       outline: none;
       transition: border-color .2s, box-shadow .2s, background-color .2s;
     }
@@ -149,7 +160,7 @@
 
     /* World Clock */
     .clock { position: fixed; right: 20px; bottom: 20px; z-index: 20; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-    .panel {
+    .panel-clock {
       width: 272px; padding: 14px;
       background: rgba(12, 12, 14, 0.94);
       -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
@@ -158,7 +169,7 @@
       opacity: 0; visibility: hidden; transform: translateY(8px) scale(0.98);
       transition: opacity .2s, transform .2s, visibility .2s;
     }
-    .clock.open .panel { opacity: 1; visibility: visible; transform: none; }
+    .clock.open .panel-clock { opacity: 1; visibility: visible; transform: none; }
     .panel-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.7rem; color: var(--gold); }
     .utc { font-family: var(--f-input); letter-spacing: 0; text-transform: none; color: var(--muted); }
     .sessions { display: flex; flex-direction: column; gap: 8px; list-style: none; }
@@ -190,223 +201,1060 @@
 
     @media (max-width: 768px) { .candle.far { display: none; } }
     @media (max-width: 480px) {
-      body { justify-content: flex-start; padding: 32px 14px 88px; }
+      .login-screen { justify-content: flex-start; padding: 32px 14px 88px; }
       .card { padding: 24px 20px; border-radius: 14px; }
       .subtitle { letter-spacing: 1.1px; margin-bottom: 20px; }
       .clock { right: 14px; bottom: 14px; }
-      .panel { width: calc(100vw - 28px); max-width: 300px; }
+      .panel-clock { width: calc(100vw - 28px); max-width: 300px; }
     }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+
+    /* ================= TERMINAL / DASHBOARD DE TRADING ================= */
+    .app-layout { display: flex; width: 100%; min-height: 100vh; background-color: #050505; }
+    .sidebar {
+      width: 260px; background-color: #050505; border-right: 1px solid rgba(245, 184, 0, 0.28);
+      display: flex; flex-direction: column; padding: 24px 16px; gap: 20px; flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: var(--f-display);
+      font-size: 18px; font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.4px;
+    }
+    .sidebar-menu { display: flex; flex-direction: column; gap: 6px; }
+    .tab-btn {
+      display: flex; align-items: center; gap: 10px; background: #050505; border: 1px solid transparent;
+      color: #ffffff; opacity: 0.75; padding: 10px 12px; border-radius: 8px;
+      font-family: var(--f-tech); font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      cursor: pointer; text-align: left; transition: 0.2s;
+    }
+    .tab-btn:hover { color: var(--gold); opacity: 1; background-color: rgba(245, 184, 0, 0.08); border-color: rgba(245, 184, 0, 0.35); }
+    .tab-btn.active {
+      background: rgba(245, 184, 0, 0.14);
+      border-color: var(--gold); color: var(--gold); opacity: 1;
+      box-shadow: 0 0 14px rgba(245, 184, 0, 0.18);
+    }
+
+    .market-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .market-tab-btn {
+      background: #050505; border: 1px solid rgba(245, 184, 0, 0.35); color: #ffffff;
+      padding: 8px 14px; border-radius: 8px; font-family: var(--f-tech); font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: 0.2s;
+    }
+    .market-tab-btn:hover { color: var(--gold); border-color: var(--gold); }
+    .market-tab-btn.active {
+      background: rgba(245, 184, 0, 0.18); border-color: var(--gold); color: var(--gold);
+    }
+
+    .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(245, 184, 0, 0.25); font-size: 11px; color: #ffffff; display: flex; flex-direction: column; gap: 8px; }
+    .btn-logout { background: rgba(220, 38, 38, 0.18); color: #ffffff; border: 1px solid #f87171; padding: 7px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; }
+
+    .main-content { flex: 1; padding: 24px 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; background-color: #050505; }
+    .panel {
+      background-color: rgba(15, 15, 15, 0.78);
+      border: 1px solid rgba(245, 184, 0, 0.28);
+      border-radius: 14px; padding: 20px;
+    }
+    .content-header {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      border-top: 2px solid var(--gold);
+      border-bottom: 1px solid rgba(245, 184, 0, 0.35);
+      padding: 16px 24px;
+    }
+
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+    .metric-card {
+      background: #0a0a0c;
+      border: 1px solid rgba(245, 184, 0, 0.32);
+      border-radius: 10px; padding: 14px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .metric-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .metric-title { font-family: var(--f-tech); font-size: 10px; font-weight: 600; text-transform: uppercase; color: var(--gold); letter-spacing: 1px; }
+    .metric-value { font-size: 20px; font-weight: 700; color: #ffffff; margin-top: 4px; }
+
+    .btn-action {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 100%);
+      color: #050505; font-family: var(--f-tech); font-weight: 700; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 1.2px;
+      border: none; border-radius: 8px; padding: 10px 16px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(217, 155, 0, 0.28);
+      transition: transform 0.15s, filter 0.2s;
+    }
+    .btn-action:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+    .table-wrapper { overflow-x: auto; border: 1px solid rgba(245, 184, 0, 0.28); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    th { background: #0a0a0c; color: var(--gold); font-family: var(--f-tech); font-weight: 600; letter-spacing: 0.8px; padding: 10px 14px; border-bottom: 1px solid rgba(245, 184, 0, 0.3); }
+    td { padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: #ffffff; font-family: monospace; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-family: var(--f-tech); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); margin-bottom: 4px; }
+    .form-group input, .form-group select {
+      width: 100%; background: var(--input-bg); border: 1px solid var(--input-border);
+      border-radius: 8px; padding: 9px 12px; font-size: 13px; color: #ffffff;
+    }
+    .form-group input:focus, .form-group select:focus {
+      outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.16);
+    }
+
+    .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(6px); display: flex; justify-content: center; align-items: center; z-index: 1000; padding: 16px; }
+    .modal-card {
+      background: #0f0f12; border: 1px solid var(--gold-border);
+      border-radius: 14px; padding: 24px; width: 100%; max-width: 480px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 28px rgba(245, 184, 0, 0.12);
     }
   </style>
 </head>
 <body>
-  <div class="candles" aria-hidden="true">
-    <div class="candle gold" style="left:4%;  top:16%; --h:34px; --wick:16px; --dur:6.8s; --delay:0s;"><i></i><b></b><i></i></div>
-    <div class="candle"      style="left:9%;  top:38%; --h:46px; --wick:14px; --dur:8.2s; --delay:1.2s;"><i></i><b></b><i></i></div>
-    <div class="candle gold far" style="left:14%; top:62%; --h:26px; --wick:18px; --dur:7.4s; --delay:2.1s;"><i></i><b></b><i></i></div>
-    <div class="candle far"  style="left:6%;  top:78%; --h:38px; --wick:12px; --dur:9s;   --delay:.6s;"><i></i><b></b><i></i></div>
-    <div class="candle"      style="right:5%; top:20%; --h:42px; --wick:15px; --dur:7.6s; --delay:.8s;"><i></i><b></b><i></i></div>
-    <div class="candle gold" style="right:10%; top:44%; --h:30px; --wick:17px; --dur:8.5s; --delay:1.7s;"><i></i><b></b><i></i></div>
-    <div class="candle far"  style="right:15%; top:66%; --h:48px; --wick:14px; --dur:6.9s; --delay:2.4s;"><i></i><b></b><i></i></div>
-    <div class="candle gold far" style="right:6%; top:82%; --h:28px; --wick:13px; --dur:8.8s; --delay:1.1s;"><i></i><b></b><i></i></div>
-  </div>
+  <div id="root" style="width: 100%;"></div>
 
-  <main class="shell">
-    <header class="top">
-      <h1>¡Bienvenido a <span class="brand">ENZO FX • SIN FILTRO</span></h1>
-    </header>
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+    let authToken = null;
 
-    <section class="card" id="card" aria-labelledby="cardTitle">
-      <p class="subtitle tech" id="cardTitle">Tu ventaja estadística y disciplina comienzan aquí.</p>
+    const apiFetch = (url, options = {}) => {
+      const headers = { ...(options.headers || {}), Authorization: `Bearer ${authToken}` };
+      return fetch(url, { ...options, headers });
+    };
 
-      <form id="loginForm" novalidate>
-        <div class="field">
-          <label for="username" class="label tech">Usuario</label>
-          <div class="wrap">
-            <input class="input" type="text" id="username" name="username" placeholder="Ingresa tu usuario"
-              autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="userError" />
+    const SESSIONS = [
+      { name: 'Nueva York', tz: 'America/New_York', from: 8, to: 17 },
+      { name: 'Londres',    tz: 'Europe/London',    from: 8, to: 17 },
+      { name: 'Tokio',      tz: 'Asia/Tokyo',       from: 9, to: 18 },
+      { name: 'Sídney',     tz: 'Australia/Sydney', from: 8, to: 17 }
+    ];
+
+    function WorldClockWidget() {
+      const [open, setOpen] = useState(false);
+      const [pinned, setPinned] = useState(false);
+      const [utcText, setUtcText] = useState('--:-- UTC');
+      const [sessionStates, setSessionStates] = useState([]);
+      const widgetRef = useRef(null);
+      const pillRef = useRef(null);
+      const closeTimerRef = useRef(null);
+
+      useEffect(() => {
+        const formatters = SESSIONS.map((s) => new Intl.DateTimeFormat('en-GB', {
+          timeZone: s.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        }));
+
+        const tick = () => {
+          if (document.hidden) return;
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          setUtcText(`${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())} UTC`);
+
+          const nextStates = SESSIONS.map((s, i) => {
+            const parts = Object.fromEntries(formatters[i].formatToParts(now).map((p) => [p.type, p.value]));
+            const h = +parts.hour;
+            const m = +parts.minute;
+            const weekday = !['Sat', 'Sun'].includes(parts.weekday);
+            const dec = h + m / 60;
+            const isOpen = weekday && dec >= s.from && dec < s.to;
+            return {
+              name: s.name,
+              isOpen,
+              time: `${pad(h)}:${pad(m)}`
+            };
+          });
+          setSessionStates(nextStates);
+        };
+
+        tick();
+        const interval = setInterval(tick, 1000);
+        document.addEventListener('visibilitychange', tick);
+        return () => {
+          clearInterval(interval);
+          document.removeEventListener('visibilitychange', tick);
+        };
+      }, []);
+
+      useEffect(() => {
+        const onKeyDown = (e) => {
+          if (e.key === 'Escape' && open) {
+            setPinned(false);
+            setOpen(false);
+            pillRef.current?.focus();
+          }
+        };
+        const onPointerDown = (e) => {
+          if (pinned && widgetRef.current && !widgetRef.current.contains(e.target)) {
+            setPinned(false);
+            setOpen(false);
+          }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('pointerdown', onPointerDown);
+        return () => {
+          document.removeEventListener('keydown', onKeyDown);
+          document.removeEventListener('pointerdown', onPointerDown);
+        };
+      }, [open, pinned]);
+
+      const canHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
+
+      return (
+        <aside
+          ref={widgetRef}
+          className={`clock ${open ? 'open' : ''}`}
+          aria-label="Sesiones de mercado Forex"
+          onMouseEnter={() => {
+            if (!canHover) return;
+            clearTimeout(closeTimerRef.current);
+            setOpen(true);
+          }}
+          onMouseLeave={() => {
+            if (!canHover) return;
+            closeTimerRef.current = setTimeout(() => {
+              if (!pinned) setOpen(false);
+            }, 180);
+          }}
+        >
+          <div id="panel" className="panel-clock" role="region" aria-label="Horarios de sesiones">
+            <div className="panel-head tech">
+              <span>Forex Sessions</span>
+              <span className="utc">{utcText}</span>
+            </div>
+            <ul className="sessions">
+              {sessionStates.map((s) => (
+                <li key={s.name} className={`row ${s.isOpen ? 'open' : ''}`}>
+                  <div className="row-left">
+                    <span className="dot" aria-hidden="true"></span>
+                    <div>
+                      <div className="s-name">{s.name}</div>
+                      <div className="s-state">{s.isOpen ? 'Abierta' : 'Cerrada'}</div>
+                    </div>
+                  </div>
+                  <span className="s-time">{s.time}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="panel-foot">Horario regular 08:00–17:00 hora local (Tokio 09:00–18:00), lunes a viernes. Se ajusta solo al cambio de horario.</p>
           </div>
-          <div class="error" id="userError" role="alert"></div>
-        </div>
+          <button
+            ref={pillRef}
+            type="button"
+            className="pill tech"
+            aria-expanded={open}
+            aria-controls="panel"
+            onClick={() => {
+              const next = !pinned;
+              setPinned(next);
+              setOpen(next);
+            }}
+          >
+            <span className="pulse" aria-hidden="true"></span>
+            <span>World Clock</span>
+          </button>
+        </aside>
+      );
+    }
 
-        <div class="field">
-          <label for="password" class="label tech">Contraseña</label>
-          <div class="wrap">
-            <input class="input" type="password" id="password" name="password" placeholder="Ingresa tu contraseña"
-              autocomplete="current-password" required aria-describedby="passError capsHint" />
-            <button type="button" id="togglePassword" class="eye" aria-label="Mostrar contraseña" aria-pressed="false">
-              <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
-          <div class="hint" id="capsHint" role="status" hidden>Bloq Mayús está activado.</div>
-          <div class="error" id="passError" role="alert"></div>
-        </div>
+    function LoginView({ onLoginSuccess }) {
+      const [username, setUsername] = useState('');
+      const [password, setPassword] = useState('');
+      const [rememberMe, setRememberMe] = useState(false);
+      const [showPassword, setShowPassword] = useState(false);
+      const [capsLock, setCapsLock] = useState(false);
+      const [userError, setUserError] = useState('');
+      const [passError, setPassError] = useState('');
+      const [feedback, setFeedback] = useState({ text: '', isError: false });
+      const [loading, setLoading] = useState(false);
+      const [shake, setShake] = useState(false);
 
-        <div class="options">
-          <label class="remember">
-            <input type="checkbox" id="rememberMe" class="check" />
-            <span>Recordar mi usuario</span>
-          </label>
-          <a href="#recuperar" id="forgotLink" class="forgot">¿Olvidaste tu contraseña?</a>
-        </div>
+      const userRef = useRef(null);
+      const passRef = useRef(null);
+      const STORAGE_KEY = 'enzofx_user';
 
-        <button type="submit" id="submitBtn" class="submit tech"><span class="spin" aria-hidden="true"></span><span id="submitText">Ingresar al sistema</span></button>
-        <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
-      </form>
-    </section>
-  </main>
+      useEffect(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            setUsername(saved);
+            setRememberMe(true);
+          }
+        } catch (_) {}
+      }, []);
 
-  <aside id="clock" class="clock" aria-label="Sesiones de mercado Forex">
-    <div id="panel" class="panel" role="region" aria-label="Horarios de sesiones">
-      <div class="panel-head tech"><span>Forex Sessions</span><span id="utc" class="utc">--:-- UTC</span></div>
-      <ul id="sessions" class="sessions"></ul>
-      <p class="panel-foot">Horario regular 08:00–17:00 hora local (Tokio 09:00–18:00), lunes a viernes. Se ajusta solo al cambio de horario.</p>
-    </div>
-    <button type="button" id="pill" class="pill tech" aria-expanded="false" aria-controls="panel">
-      <span class="pulse" aria-hidden="true"></span><span>World Clock</span>
-    </button>
-  </aside>
-
-  <script>
-    (() => {
-      const $ = (id) => document.getElementById(id);
-
-      /* ---------- Contraseña: mostrar / ocultar + aviso de Bloq Mayús ---------- */
-      const user = $('username'), pass = $('password'), eye = $('togglePassword');
-      eye.addEventListener('click', () => {
-        const show = pass.type === 'password';
-        pass.type = show ? 'text' : 'password';
-        eye.setAttribute('aria-pressed', String(show));
-        eye.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
-        pass.focus();
-      });
-      const caps = $('capsHint');
-      const checkCaps = (e) => { caps.hidden = !(e.getModifierState && e.getModifierState('CapsLock')); };
-      pass.addEventListener('keydown', checkCaps);
-      pass.addEventListener('keyup', checkCaps);
-      pass.addEventListener('blur', () => { caps.hidden = true; });
-
-      /* ---------- Recordar usuario (solo el usuario, nunca la contraseña) ---------- */
-      const remember = $('rememberMe'), KEY = 'enzofx_user';
-      try {
-        const saved = localStorage.getItem(KEY);
-        if (saved) { user.value = saved; remember.checked = true; }
-      } catch (_) { /* almacenamiento no disponible */ }
-
-      /* ---------- Formulario ---------- */
-      const form = $('loginForm'), card = $('card'), fb = $('feedback');
-      const btn = $('submitBtn'), btnText = $('submitText');
-      const userErr = $('userError'), passErr = $('passError');
-
-      const setError = (input, box, msg) => {
-        box.textContent = msg;
-        input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      const triggerShake = () => {
+        setShake(false);
+        requestAnimationFrame(() => setShake(true));
       };
-      [user, pass].forEach((el) => el.addEventListener('input', () => {
-        setError(el, el === user ? userErr : passErr, '');
-        fb.textContent = ''; fb.classList.remove('err');
-      }));
 
-      // Punto de integración: reemplaza por tu llamada real (fetch a tu API).
-      async function authenticate(username, password) {
-        await new Promise((r) => setTimeout(r, 900));
-        return { ok: true };
-      }
-
-      form.addEventListener('submit', async (e) => {
+      const handleSubmit = async (e) => {
         e.preventDefault();
-        const u = user.value.trim(), p = pass.value;
-        setError(user, userErr, u ? '' : 'Escribe tu usuario.');
-        setError(pass, passErr, p ? '' : 'Escribe tu contraseña.');
+        const u = username.trim();
+        const p = password;
+
+        setUserError(u ? '' : 'Escribe tu usuario.');
+        setPassError(p ? '' : 'Escribe tu contraseña.');
+
         if (!u || !p) {
-          card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-          (u ? pass : user).focus();
+          triggerShake();
+          (u ? passRef.current : userRef.current)?.focus();
           return;
         }
 
-        btn.disabled = true; btnText.textContent = 'Verificando…';
-        fb.classList.remove('err'); fb.textContent = '';
+        setLoading(true);
+        setFeedback({ text: '', isError: false });
+
         try {
-          const res = await authenticate(u, p);
-          try { remember.checked ? localStorage.setItem(KEY, u) : localStorage.removeItem(KEY); } catch (_) {}
-          fb.textContent = res.ok ? 'Acceso verificado. Redirigiendo…' : 'Usuario o contraseña incorrectos.';
-          if (!res.ok) fb.classList.add('err');
+          const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: u, password: p })
+          });
+          const data = await res.json();
+
+          if (data.success) {
+            try {
+              rememberMe ? localStorage.setItem(STORAGE_KEY, u) : localStorage.removeItem(STORAGE_KEY);
+            } catch (_) {}
+            setFeedback({ text: 'Acceso verificado. Entrando a la terminal…', isError: false });
+            authToken = data.token;
+            onLoginSuccess(data.user);
+          } else {
+            triggerShake();
+            setFeedback({ text: data.message || 'Usuario o contraseña incorrectos.', isError: true });
+          }
         } catch (_) {
-          fb.classList.add('err');
-          fb.textContent = 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.';
+          triggerShake();
+          setFeedback({ text: 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.', isError: true });
         } finally {
-          btn.disabled = false; btnText.textContent = 'Ingresar al sistema';
+          setLoading(false);
         }
-      });
-
-      $('forgotLink').addEventListener('click', (e) => {
-        e.preventDefault();
-        fb.classList.remove('err');
-        fb.textContent = 'Contacta al administrador para restablecer tu acceso.';
-      });
-
-      /* ---------- World Clock ---------- */
-      const widget = $('clock'), pill = $('pill'), list = $('sessions'), utcText = $('utc');
-      let pinned = false, closeTimer;
-
-      const setOpen = (open) => {
-        widget.classList.toggle('open', open);
-        pill.setAttribute('aria-expanded', String(open));
       };
-      const canHover = matchMedia('(hover: hover)').matches;
-      if (canHover) {
-        widget.addEventListener('mouseenter', () => { clearTimeout(closeTimer); setOpen(true); });
-        widget.addEventListener('mouseleave', () => { closeTimer = setTimeout(() => { if (!pinned) setOpen(false); }, 180); });
-      }
-      pill.addEventListener('click', () => { pinned = !pinned; setOpen(pinned); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && widget.classList.contains('open')) { pinned = false; setOpen(false); pill.focus(); } });
-      document.addEventListener('pointerdown', (e) => { if (pinned && !widget.contains(e.target)) { pinned = false; setOpen(false); } });
 
-      // Horas locales de cada plaza: el cambio de horario (DST) se calcula solo con Intl.
-      const SESSIONS = [
-        { name: 'Nueva York', tz: 'America/New_York', from: 8, to: 17 },
-        { name: 'Londres',    tz: 'Europe/London',    from: 8, to: 17 },
-        { name: 'Tokio',      tz: 'Asia/Tokyo',       from: 9, to: 18 },
-        { name: 'Sídney',     tz: 'Australia/Sydney', from: 8, to: 17 }
-      ];
-      const fmt = SESSIONS.map((s) => new Intl.DateTimeFormat('en-GB', {
-        timeZone: s.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-      }));
+      const checkCaps = (e) => {
+        setCapsLock(Boolean(e.getModifierState && e.getModifierState('CapsLock')));
+      };
 
-      list.innerHTML = SESSIONS.map((s) => `
-        <li class="row">
-          <div class="row-left">
-            <span class="dot" aria-hidden="true"></span>
-            <div><div class="s-name">${s.name}</div><div class="s-state">Cerrada</div></div>
+      return (
+        <div className="login-screen">
+          <div className="candles" aria-hidden="true">
+            <div className="candle gold" style={{ left: '4%', top: '16%', '--h': '34px', '--wick': '16px', '--dur': '6.8s', '--delay': '0s' }}><i></i><b></b><i></i></div>
+            <div className="candle" style={{ left: '9%', top: '38%', '--h': '46px', '--wick': '14px', '--dur': '8.2s', '--delay': '1.2s' }}><i></i><b></b><i></i></div>
+            <div className="candle gold far" style={{ left: '14%', top: '62%', '--h': '26px', '--wick': '18px', '--dur': '7.4s', '--delay': '2.1s' }}><i></i><b></b><i></i></div>
+            <div className="candle far" style={{ left: '6%', top: '78%', '--h': '38px', '--wick': '12px', '--dur': '9s', '--delay': '.6s' }}><i></i><b></b><i></i></div>
+            <div className="candle" style={{ right: '5%', top: '20%', '--h': '42px', '--wick': '15px', '--dur': '7.6s', '--delay': '.8s' }}><i></i><b></b><i></i></div>
+            <div className="candle gold" style={{ right: '10%', top: '44%', '--h': '30px', '--wick': '17px', '--dur': '8.5s', '--delay': '1.7s' }}><i></i><b></b><i></i></div>
+            <div className="candle far" style={{ right: '15%', top: '66%', '--h': '48px', '--wick': '14px', '--dur': '6.9s', '--delay': '2.4s' }}><i></i><b></b><i></i></div>
+            <div className="candle gold far" style={{ right: '6%', top: '82%', '--h': '28px', '--wick': '13px', '--dur': '8.8s', '--delay': '1.1s' }}><i></i><b></b><i></i></div>
           </div>
-          <span class="s-time">--:--</span>
-        </li>`).join('');
-      const rows = [...list.children];
 
-      function tick() {
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        utcText.textContent = `${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())} UTC`;
+          <main className="shell">
+            <header className="top">
+              <h1>¡Bienvenido a <span className="brand">ENZO FX • SIN FILTRO</span></h1>
+            </header>
 
-        SESSIONS.forEach((s, i) => {
-          const parts = Object.fromEntries(fmt[i].formatToParts(now).map((p) => [p.type, p.value]));
-          const h = +parts.hour, m = +parts.minute;
-          const weekday = !['Sat', 'Sun'].includes(parts.weekday);
-          const dec = h + m / 60;
-          const open = weekday && dec >= s.from && dec < s.to;
-          const row = rows[i];
-          row.classList.toggle('open', open);
-          row.querySelector('.s-state').textContent = open ? 'Abierta' : 'Cerrada';
-          row.querySelector('.s-time').textContent = `${pad(h)}:${pad(m)}`;
-        });
+            <section className={`card ${shake ? 'shake' : ''}`} aria-labelledby="cardTitle">
+              <p className="subtitle tech" id="cardTitle">Tu ventaja estadística y disciplina comienzan aquí.</p>
+
+              <form className="login-form" onSubmit={handleSubmit} noValidate>
+                <div className="field">
+                  <label htmlFor="username" className="label tech">Usuario</label>
+                  <div className="wrap">
+                    <input
+                      ref={userRef}
+                      className="input"
+                      type="text"
+                      id="username"
+                      name="username"
+                      placeholder="Ingresa tu usuario"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck="false"
+                      required
+                      value={username}
+                      aria-invalid={userError ? 'true' : 'false'}
+                      aria-describedby="userError"
+                      onChange={(e) => {
+                        setUsername(e.target.value);
+                        setUserError('');
+                        setFeedback({ text: '', isError: false });
+                      }}
+                    />
+                  </div>
+                  <div className="error" id="userError" role="alert">{userError}</div>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="password" className="label tech">Contraseña</label>
+                  <div className="wrap">
+                    <input
+                      ref={passRef}
+                      className="input"
+                      type={showPassword ? 'text' : 'password'}
+                      id="password"
+                      name="password"
+                      placeholder="Ingresa tu contraseña"
+                      autoComplete="current-password"
+                      required
+                      value={password}
+                      aria-invalid={passError ? 'true' : 'false'}
+                      aria-describedby="passError capsHint"
+                      onKeyDown={checkCaps}
+                      onKeyUp={checkCaps}
+                      onBlur={() => setCapsLock(false)}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        setPassError('');
+                        setFeedback({ text: '', isError: false });
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="eye"
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-pressed={showPassword}
+                      onClick={() => {
+                        setShowPassword((prev) => !prev);
+                        passRef.current?.focus();
+                      }}
+                    >
+                      <svg className="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <svg className="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    </button>
+                  </div>
+                  <div className="hint" id="capsHint" role="status" hidden={!capsLock}>Bloq Mayús está activado.</div>
+                  <div className="error" id="passError" role="alert">{passError}</div>
+                </div>
+
+                <div className="options">
+                  <label className="remember">
+                    <input
+                      type="checkbox"
+                      className="check"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                    />
+                    <span>Recordar mi usuario</span>
+                  </label>
+                  <a
+                    href="#recuperar"
+                    className="forgot"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setFeedback({ text: 'Contacta al administrador para restablecer tu acceso.', isError: false });
+                    }}
+                  >
+                    ¿Olvidaste tu contraseña?
+                  </a>
+                </div>
+
+                <button type="submit" className="submit tech" disabled={loading}>
+                  <span className="spin" aria-hidden="true"></span>
+                  <span>{loading ? 'Verificando…' : 'Ingresar al sistema'}</span>
+                </button>
+                <div className={`feedback ${feedback.isError ? 'err' : ''}`} role="status" aria-live="polite">
+                  {feedback.text}
+                </div>
+              </form>
+            </section>
+          </main>
+
+          <WorldClockWidget />
+        </div>
+      );
+    }
+
+    function EquityChart({ data }) {
+      if (!data || data.length === 0) return <div style={{ color: '#ffffff', opacity: 0.75, fontSize: '12px' }}>Sin datos de balance automático</div>;
+      const min = Math.min(...data.map(d => d.balance));
+      const max = Math.max(...data.map(d => d.balance));
+      const range = max - min || 1;
+      const points = data.map((d, i) => {
+        const x = (i / (data.length - 1 || 1)) * 500;
+        const y = 140 - ((d.balance - min) / range) * 110;
+        return `${x},${y}`;
+      }).join(' ');
+      return (
+        <div style={{ width: '100%', height: '160px', position: 'relative' }}>
+          <svg viewBox="0 0 500 150" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
+            <defs>
+              <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F5B800" stopOpacity="0.4" />
+                <stop offset="55%" stopColor="#D99B00" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#D99B00" stopOpacity="0.0" />
+              </linearGradient>
+            </defs>
+            <polygon points={`0,150 ${points} 500,150`} fill="url(#equityGrad)" />
+            <polyline fill="none" stroke="#F5B800" strokeWidth="2.5" points={points} />
+          </svg>
+        </div>
+      );
+    }
+
+    function App() {
+      const [user, setUser] = useState(null);
+      const [activeTab, setActiveTab] = useState('journal');
+      const [replicatorTab, setReplicatorTab] = useState('CFDs');
+      const [masterAccount, setMasterAccount] = useState(null);
+      const [accounts, setAccounts] = useState([]);
+      const [trades, setTrades] = useState([]);
+      const [propFirms, setPropFirms] = useState([]);
+      const [usdNews, setUsdNews] = useState([]);
+      const [newsMode, setNewsMode] = useState('today');
+      const [newsStatus, setNewsStatus] = useState('idle');
+      const [showAccountModal, setShowAccountModal] = useState(false);
+      const [showMasterModal, setShowMasterModal] = useState(false);
+      const [showPropModal, setShowPropModal] = useState(false);
+      const [showNewsModal, setShowNewsModal] = useState(false);
+
+      const [clocks, setClocks] = useState({ colombia: '', ny: '', asia: '', london: '' });
+      const [userTimezone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone);
+
+      useEffect(() => {
+        const timer = setInterval(() => {
+          const now = new Date();
+          setClocks({
+            colombia: now.toLocaleTimeString('en-US', { timeZone: userTimezone, hour12: false }),
+            ny: now.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false }),
+            asia: now.toLocaleTimeString('en-US', { timeZone: 'Asia/Tokyo', hour12: false }),
+            london: now.toLocaleTimeString('en-US', { timeZone: 'Europe/London', hour12: false })
+          });
+        }, 1000);
+        return () => clearInterval(timer);
+      }, [userTimezone]);
+
+      useEffect(() => {
+        if (!user) return;
+        const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const ws = new WebSocket(`${wsProtocol}//${window.location.host}`, ['gea-auth', authToken]);
+        ws.onmessage = (event) => {
+          const data = JSON.parse(event.data);
+          if (data.type === 'NEW_TRADE') {
+            setTrades(data.data.trades);
+          }
+        };
+        return () => ws.close();
+      }, [user]);
+
+      const loadUsdNews = async () => {
+        setNewsStatus('loading');
+        try {
+          const res = await apiFetch('/api/news/usd');
+          const data = await res.json();
+          if (data.success && Array.isArray(data.events)) {
+            setUsdNews(data.events);
+            setNewsMode(data.mode || 'today');
+            setNewsStatus('ready');
+          } else {
+            setUsdNews([]);
+            setNewsStatus('unavailable');
+          }
+        } catch (err) {
+          setUsdNews([]);
+          setNewsStatus('unavailable');
+        }
+      };
+
+      const loadAppData = async (username) => {
+        const resT = await apiFetch(`/api/trades/${username}`);
+        const dtT = await resT.json();
+        if (dtT.success) setTrades(dtT.trades);
+
+        const resM = await apiFetch(`/api/master-account/${username}`);
+        const dtM = await resM.json();
+        if (dtM.success) setMasterAccount(dtM.master);
+
+        const resA = await apiFetch(`/api/accounts/${username}`);
+        const dtA = await resA.json();
+        if (dtA.success) setAccounts(dtA.accounts);
+
+        const resP = await apiFetch(`/api/prop-firms/${username}`);
+        const dtP = await resP.json();
+        if (dtP.success) setPropFirms(dtP.firms);
+      };
+
+      const handleAuthenticated = (loggedUser) => {
+        setUser(loggedUser);
+        loadAppData(loggedUser.username);
+        loadUsdNews();
+        setShowNewsModal(true);
+      };
+
+      if (!user) {
+        return <LoginView onLoginSuccess={handleAuthenticated} />;
       }
-      tick();
-      setInterval(() => { if (!document.hidden) tick(); }, 1000);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-    })();
+
+      const filteredAccounts = accounts.filter(acc => {
+        const type = (acc.marketType || acc.category || 'CFDs').toUpperCase();
+        return replicatorTab === 'CFDs' ? type === 'CFDS' : type === 'FUTUROS';
+      });
+
+      const totalPnL = trades.reduce((acc, t) => acc + (Number(t.pnl) || 0), 0);
+      const totalOps = trades.length;
+      const winningTrades = trades.filter(t => t.pnl > 0).length;
+      const winRate = totalOps > 0 ? ((winningTrades / totalOps) * 100).toFixed(1) : '0.0';
+      const totalR = trades.reduce((acc, t) => acc + (Number(t.rMultiple) || 0), 0).toFixed(2);
+      const propInvestment = propFirms.reduce((sum, firm) => sum + (Number(firm.cost) || 0), 0);
+      const propPayouts = propFirms.reduce((sum, firm) => sum + (Number(firm.payoutsReceived) || 0), 0);
+      const propNet = propPayouts - propInvestment;
+      const propRoi = propInvestment > 0 ? (propNet / propInvestment * 100) : 0;
+      const baseBalance = masterAccount ? Number(masterAccount.balance) : 0;
+      const equityData = trades.length > 0 ? trades.reduce((acc, t, i) => {
+        const last = acc[acc.length - 1].balance;
+        acc.push({ index: i + 2, balance: last + t.pnl });
+        return acc;
+      }, [{ index: 1, balance: baseBalance }]) : [{ index: 1, balance: baseBalance }, { index: 2, balance: baseBalance }];
+
+      const currentDate = new Date();
+      const calendarYear = currentDate.getFullYear();
+      const calendarMonth = currentDate.getMonth();
+      const currentMonthLabel = currentDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).toUpperCase();
+      const currentDayLabel = currentDate.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const firstWeekday = (new Date(calendarYear, calendarMonth, 1).getDay() + 6) % 7;
+      const calendarDays = [
+        ...Array(firstWeekday).fill(null),
+        ...Array.from({ length: new Date(calendarYear, calendarMonth + 1, 0).getDate() }, (_, index) => index + 1)
+      ];
+      while (calendarDays.length % 7) calendarDays.push(null);
+      const calendarWeeks = Array.from({ length: calendarDays.length / 7 }, (_, index) => calendarDays.slice(index * 7, index * 7 + 7));
+
+      const getDayPnL = (dayNum) => {
+        if (!dayNum) return 0;
+        const formattedMonth = String(calendarMonth + 1).padStart(2, '0');
+        const formattedDay = String(dayNum).padStart(2, '0');
+        const targetDate = `${calendarYear}-${formattedMonth}-${formattedDay}`;
+        return trades
+          .filter(t => t.date === targetDate)
+          .reduce((sum, t) => sum + (Number(t.pnl) || 0), 0);
+      };
+
+      const getWeekPnL = (week) => {
+        return week.reduce((sum, dayNum) => sum + getDayPnL(dayNum), 0);
+      };
+
+      return (
+        <div className="app-layout" style={{ width: '100%' }}>
+          <aside className="sidebar">
+            <div>
+              <div style={{ fontSize: '10px', color: '#F5B800', fontWeight: '700', letterSpacing: '1.2px' }}>ENZO FX • SIN FILTRO</div>
+              <div className="brand-title">JOURNAL DE TRADING</div>
+            </div>
+            <nav className="sidebar-menu">
+              <button className={`tab-btn ${activeTab === 'journal' ? 'active' : ''}`} onClick={() => setActiveTab('journal')}>Journal</button>
+              <button className={`tab-btn ${activeTab === 'accounts' ? 'active' : ''}`} onClick={() => setActiveTab('accounts')}>Cuentas / Replicador</button>
+              <button className={`tab-btn ${activeTab === 'prop' ? 'active' : ''}`} onClick={() => setActiveTab('prop')}>Prop Firm Tracker</button>
+            </nav>
+            <div className="sidebar-footer">
+              <div style={{ color: '#F5B800', fontWeight: 'bold' }}>¡Hola, {user.name}!</div>
+              <button className="btn-logout" onClick={() => { authToken = null; setUser(null); }}>Cerrar Sesión</button>
+              <div style={{ color: '#9A9CA6', fontWeight: 'bold' }}>GEA</div>
+            </div>
+          </aside>
+
+          <main className="main-content">
+            <header className="panel content-header">
+              <div>
+                <div style={{ fontSize: '10px', color: '#F5B800', fontWeight: '700', letterSpacing: '1px' }}>TERMINAL CENTRAL • {currentDayLabel.toUpperCase()}</div>
+                <div style={{ fontSize: '18px', fontWeight: '700', color: '#ffffff', textTransform: 'uppercase' }}>Journal de Trading</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                <div style={{ fontSize: '10px', fontFamily: 'monospace', background: '#050505', padding: '6px 10px', borderRadius: '8px', border: '1px solid rgba(245, 184, 0, 0.35)' }}>
+                  <span>Col: <strong style={{ color: '#F5B800' }}>{clocks.colombia}</strong></span> • 
+                  <span> NY: <strong style={{ color: '#D99B00' }}>{clocks.ny}</strong></span> • 
+                  <span> Asia: <strong style={{ color: '#34d399' }}>{clocks.asia}</strong></span> • 
+                  <span> Lon: <strong style={{ color: '#ffffff' }}>{clocks.london}</strong></span>
+                </div>
+                <button onClick={() => { loadUsdNews(); setShowNewsModal(true); }} style={{ background: 'rgba(245, 184, 0, 0.14)', border: '1px solid #F5B800', color: '#F5B800', padding: '6px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>
+                  🔔 ForexFactory USD
+                </button>
+              </div>
+            </header>
+
+            {activeTab === 'journal' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div className="metrics-grid">
+                  <div className="metric-card"><div className="metric-title">Balance Actual (Master)</div><div className="metric-value" style={{ color: '#F5B800' }}>${baseBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}</div></div>
+                  <div className="metric-card"><div className="metric-title">P&L Total</div><div className="metric-value" style={{ color: totalPnL >= 0 ? '#34d399' : '#f87171' }}>${totalPnL.toFixed(2)}</div></div>
+                  <div className="metric-card"><div className="metric-title">Resultado en R</div><div className="metric-value" style={{ color: '#F5B800' }}>{totalR}R</div></div>
+                  <div className="metric-card"><div className="metric-title">Win Rate</div><div className="metric-value">{winRate}%</div></div>
+                  <div className="metric-card"><div className="metric-title">Operaciones</div><div className="metric-value">{totalOps}</div></div>
+                </div>
+
+                <div className="panel">
+                  <div style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '10px', color: '#F5B800' }}>CURVA DE BALANCE & EQUITY (CUENTA MAESTRA)</div>
+                  <EquityChart data={equityData} />
+                </div>
+
+                <div className="panel">
+                  <div style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '12px', color: '#F5B800' }}>CALENDARIO MENSUAL (LUNES A DOMINGO) - {currentMonthLabel}</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr) 120px', gap: '6px', fontSize: '11px', textAlign: 'center' }}>
+                    {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM', 'SEMANA'].map(d => <div key={d} style={{ background: '#050505', padding: '6px', fontWeight: 'bold', color: '#F5B800', border: '1px solid rgba(245, 184, 0, 0.3)', borderRadius: '4px' }}>{d}</div>)}
+                    
+                    {calendarWeeks.map((week, wIndex) => {
+                      const weekTotal = getWeekPnL(week);
+                      return (
+                        <React.Fragment key={`week-${wIndex}`}>
+                          {week.map((dayNum, dIndex) => {
+                            const pnl = getDayPnL(dayNum);
+                            const isToday = dayNum === currentDate.getDate();
+                            return (
+                              <div key={`w${wIndex}-d${dIndex}`} style={{
+                                background: '#050505',
+                                padding: '10px',
+                                borderRadius: '6px',
+                                border: dayNum ? (isToday ? '1.5px solid #F5B800' : '1px solid rgba(245, 184, 0, 0.2)') : '1px solid rgba(255, 255, 255, 0.05)',
+                                minHeight: '58px'
+                              }}>
+                                {dayNum && (
+                                  <>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10px' }}>
+                                      <span style={{ color: isToday ? '#F5B800' : '#ffffff', opacity: isToday ? 1 : 0.75, fontWeight: isToday ? '800' : 'normal' }}>{dayNum}</span>
+                                      {isToday && <span style={{ color: '#050505', background: '#F5B800', padding: '1px 5px', borderRadius: '4px', fontSize: '8px', fontWeight: '900' }}>HOY</span>}
+                                    </div>
+                                    <div style={{ color: pnl > 0 ? '#34d399' : pnl < 0 ? '#f87171' : '#ffffff', fontWeight: 'bold', marginTop: '4px', fontSize: '11px' }}>
+                                      ${pnl.toFixed(2)}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })}
+                          <div style={{ background: '#050505', padding: '10px', borderRadius: '6px', border: '1px solid rgba(245, 184, 0, 0.35)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                            <div style={{ color: '#F5B800', fontSize: '9px', fontWeight: 'bold' }}>SEM {wIndex + 1}</div>
+                            <div style={{ color: weekTotal >= 0 ? '#34d399' : '#f87171', fontWeight: 'bold', fontSize: '11px' }}>${weekTotal.toFixed(2)}</div>
+                          </div>
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 'bold', color: '#F5B800' }}>HISTORIAL DE OPERACIONES AUTOMÁTICAS (FTMO)</div>
+                  <div className="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Fecha</th>
+                          <th>Cuenta</th>
+                          <th>Símbolo</th>
+                          <th>Tipo</th>
+                          <th>Lotes</th>
+                          <th>P&L ($)</th>
+                          <th style={{ textAlign: 'right' }}>R-Multiple</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {trades.length === 0 ? (
+                          <tr><td colSpan="7" style={{ textAlign: 'center', color: '#ffffff', opacity: 0.72 }}>Aún no hay operaciones registradas.</td></tr>
+                        ) : (
+                          trades.map((t, idx) => (
+                            <tr key={idx}>
+                              <td>{t.date}</td>
+                              <td>{t.account}</td>
+                              <td style={{ color: '#F5B800', fontWeight: 'bold' }}>{t.symbol}</td>
+                              <td style={{ color: t.type === 'BUY' ? '#34d399' : '#f87171', fontWeight: 'bold' }}>{t.type}</td>
+                              <td>{t.lot}</td>
+                              <td style={{ color: t.pnl >= 0 ? '#34d399' : '#f87171', fontWeight: 'bold' }}>${Number(t.pnl).toFixed(2)}</td>
+                              <td style={{ textAlign: 'right', color: '#F5B800' }}>{t.rMultiple}R</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="panel">
+                  <div style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '10px', color: '#F5B800' }}>OPERACIONES - PLAN FRENTE A REALIDAD</div>
+                  <div style={{ fontSize: '12px', color: '#ffffff', opacity: 0.78 }}>La sincronización requiere un EA MT5 conectado en las cuentas maestra y esclavas.</div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'accounts' && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div className="panel">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                    <h3 style={{ fontSize: '14px', color: '#F5B800' }}>Cuenta Principal / Maestra (Fuente de Señales)</h3>
+                    <button className="btn-action" onClick={() => setShowMasterModal(true)}>⚙ Configurar Cuenta Maestra</button>
+                  </div>
+                  <div style={{ background: '#050505', padding: '16px', borderRadius: '8px', border: '1px solid rgba(245, 184, 0, 0.3)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' }}>
+                    <div>
+                      <div style={{ fontSize: '10px', color: '#F5B800' }}>NOMBRE / BROKER</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#ffffff' }}>{masterAccount ? masterAccount.name : 'Sin configurar'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '10px', color: '#F5B800' }}>LOGIN / CUENTA</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#F5B800' }}>{masterAccount ? masterAccount.login : '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '10px', color: '#F5B800' }}>SERVIDOR</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#ffffff' }}>{masterAccount ? masterAccount.server : '—'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: '10px', color: '#F5B800' }}>BALANCE REAL</div>
+                      <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#34d399' }}>${baseBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+                    <h3 style={{ fontSize: '14px', color: '#F5B800' }}>Cuentas Esclavas (Replicador)</h3>
+                    <button className="btn-action" onClick={() => setShowAccountModal(true)}>+ Vincular Cuenta ({replicatorTab})</button>
+                  </div>
+
+                  <div className="market-tabs">
+                    <button
+                      type="button"
+                      className={`market-tab-btn ${replicatorTab === 'CFDs' ? 'active' : ''}`}
+                      onClick={() => setReplicatorTab('CFDs')}
+                    >
+                      Cuentas CFDs
+                    </button>
+                    <button
+                      type="button"
+                      className={`market-tab-btn ${replicatorTab === 'FUTUROS' ? 'active' : ''}`}
+                      onClick={() => setReplicatorTab('FUTUROS')}
+                    >
+                      Cuentas Futuros
+                    </button>
+                  </div>
+
+                  <div className="table-wrapper">
+                    <table>
+                      <thead><tr><th>Nombre</th><th>Login</th><th>Servidor</th><th>Sufijo</th><th>Multiplicador</th><th>Estado</th><th style={{ textAlign: 'right' }}>Acción</th></tr></thead>
+                      <tbody>
+                        {filteredAccounts.length === 0 ? (
+                          <tr><td colSpan="7" style={{ textAlign: 'center', color: '#ffffff', opacity: 0.72 }}>Sin cuentas de {replicatorTab === 'CFDs' ? 'CFDs' : 'Futuros'} vinculadas.</td></tr>
+                        ) : (
+                          filteredAccounts.map(acc => (
+                            <tr key={acc._id}>
+                              <td>{acc.name}</td>
+                              <td>{acc.login}</td>
+                              <td style={{ color: '#F5B800' }}>{acc.server}</td>
+                              <td>{acc.suffix}</td>
+                              <td>{acc.multiplier}x</td>
+                              <td>{acc.active ? 'Activa' : 'Pausada'}</td>
+                              <td style={{ textAlign: 'right' }}>
+                                <button onClick={async () => {
+                                  const res = await apiFetch(`/api/accounts/${acc._id}/toggle`, { method: 'POST' });
+                                  const data = await res.json();
+                                  if (data.success) setAccounts(data.accounts);
+                                  else alert(data.message);
+                                }} style={{ background: 'transparent', border: 'none', color: acc.active ? '#f87171' : '#34d399', cursor: 'pointer', fontWeight: 'bold' }}>
+                                  {acc.active ? 'Pausar' : 'Activar'}
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'prop' && (
+              <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h3 style={{ fontSize: '14px', color: '#F5B800' }}>Prop Firm Tracker Financiero</h3>
+                  <button className="btn-action" onClick={() => setShowPropModal(true)}>+ Nueva Cuenta Prop Firm</button>
+                </div>
+
+                <div className="metrics-grid">
+                  <div className="metric-card"><div className="metric-title">Inversión Total</div><div className="metric-value" style={{ color: '#f87171' }}>${propInvestment.toFixed(2)}</div></div>
+                  <div className="metric-card"><div className="metric-title">Payouts Recibidos</div><div className="metric-value" style={{ color: '#34d399' }}>${propPayouts.toFixed(2)}</div></div>
+                  <div className="metric-card"><div className="metric-title">Beneficio Neto</div><div className="metric-value">${propNet.toFixed(2)}</div></div>
+                  <div className="metric-card"><div className="metric-title">ROI Total</div><div className="metric-value" style={{ color: '#F5B800' }}>{propRoi.toFixed(1)}%</div></div>
+                </div>
+
+                <div className="table-wrapper">
+                  <table>
+                    <thead><tr><th>Empresa</th><th>Tamaño</th><th>Costo</th><th>Fase</th><th>Payouts</th><th style={{ textAlign: 'right' }}>Estado</th></tr></thead>
+                    <tbody>
+                      {propFirms.length === 0 ? (
+                        <tr><td colSpan="6" style={{ textAlign: 'center', color: '#ffffff', opacity: 0.72 }}>Sin cuentas registradas.</td></tr>
+                      ) : (
+                        propFirms.map(pf => (
+                          <tr key={pf._id}>
+                            <td>{pf.firmName}</td>
+                            <td>${pf.accountSize}</td>
+                            <td>${pf.cost}</td>
+                            <td>{pf.phase}</td>
+                            <td>${pf.payoutsReceived}</td>
+                            <td style={{ textAlign: 'right' }}>{pf.status}</td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {showNewsModal && (
+            <div className="modal">
+              <div className="modal-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                  <div>
+                    <h3 style={{ fontSize: '15px', fontWeight: 'bold', color: '#F5B800' }}>🔔 Noticias USD (ForexFactory)</h3>
+                    <div style={{ fontSize: '10px', color: '#9A9CA6', textTransform: 'capitalize' }}>
+                      {currentDayLabel} {newsMode === 'week' ? '• Próximos eventos de la semana' : ''}
+                    </div>
+                  </div>
+                  <button onClick={() => setShowNewsModal(false)} style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '16px', cursor: 'pointer' }}>✕</button>
+                </div>
+                <div style={{ fontSize: '12px', color: '#ffffff', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px', maxHeight: '280px', overflowY: 'auto' }}>
+                  {newsStatus === 'loading' ? (
+                    <div style={{ background: '#050505', padding: '16px', borderRadius: '8px', border: '1px solid rgba(245, 184, 0, 0.3)', textAlign: 'center' }}>
+                      Consultando calendario económico USD...
+                    </div>
+                  ) : usdNews.length > 0 ? (
+                    usdNews.map((ev, i) => (
+                      <div key={i} style={{ background: '#050505', padding: '10px', borderRadius: '8px', border: '1px solid rgba(245, 184, 0, 0.3)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', color: '#F5B800', marginBottom: '4px' }}>
+                          <span>{ev.impact || 'USD'} {ev.dateLabel ? `(${ev.dateLabel})` : ''}</span>
+                          <span style={{ color: '#ffffff' }}>{ev.time || ''}</span>
+                        </div>
+                        <div>{ev.title}</div>
+                      </div>
+                    ))
+                  ) : (
+                    <div style={{ background: '#050505', padding: '14px', borderRadius: '8px', border: '1px solid rgba(245, 184, 0, 0.3)', textAlign: 'center' }}>
+                      <div style={{ color: '#F5B800', fontWeight: 'bold', marginBottom: '4px' }}>Sin eventos USD disponibles</div>
+                      <div style={{ color: '#ffffff', opacity: 0.78, fontSize: '11px' }}>No hay publicaciones USD pendientes en este momento.</div>
+                    </div>
+                  )}
+                </div>
+                <button className="btn-action" style={{ width: '100%', padding: '10px' }} onClick={() => setShowNewsModal(false)}>Entendido</button>
+              </div>
+            </div>
+          )}
+
+          {showMasterModal && (
+            <div className="modal">
+              <div className="modal-card">
+                <h3 style={{ fontSize: '14px', color: '#F5B800', marginBottom: '14px' }}>Configurar Cuenta Maestra (Principal)</h3>
+                <form onSubmit={async (e) => {
+                  e.preventDefault();
+                  const mData = {
+                    name: e.target.name.value,
+                    login: e.target.login.value,
+                    server: e.target.server.value,
+                    brokerType: e.target.brokerType.value,
+                    balance: Number(e.target.balance.value)
+                  };
+                  try {
+                    const res = await apiFetch('/api/master-account', {
+                      method: 'POST', 
+                      headers: { 'Content-Type': 'application/json' }, 
+                      body: JSON.stringify(mData) 
+                    });
+                    const dt = await res.json();
+                    if (dt.success) { 
+                      setMasterAccount(dt.master); 
+                      setShowMasterModal(false); 
+                    } else {
+                      alert('No se pudo guardar: ' + dt.message);
+                    }
+                  } catch (err) {
+                    alert('Error de red al intentar guardar.');
+                  }
+                }}>
+                  <div className="form-group"><label>Nombre / Broker</label><input type="text" name="name" defaultValue={masterAccount?.name || ''} required /></div>
+                  <div className="form-group"><label>Login / Cuenta</label><input type="text" name="login" defaultValue={masterAccount?.login || ''} required /></div>
+                  <div className="form-group"><label>Servidor</label><input type="text" name="server" defaultValue={masterAccount?.server || ''} required /></div>
+                  <div style={{ fontSize: '11px', color: '#ffffff', opacity: 0.75, marginBottom: '12px' }}>La contraseña se administra únicamente en la terminal MT5; no la guardes en el sitio.</div>
+                  <div className="form-group"><label>Plataforma</label>
+                    <select name="brokerType" defaultValue={masterAccount?.brokerType || 'MT5'}>
+                      <option value="MT5">MetaTrader 5</option>
+                    </select>
+                  </div>
+                  <div className="form-group"><label>Balance ($)</label><input type="number" step="0.01" min="0" name="balance" defaultValue={masterAccount?.balance || 0} required /></div>
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+                    <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar Maestra</button>
+                    <button type="button" onClick={() => setShowMasterModal(false)} style={{ background: '#050505', color: '#ffffff', border: '1px solid #F5B800', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {showAccountModal && (
+            <div className="modal">
+              <div className="modal-card">
+                <h3 style={{ fontSize: '14px', color: '#F5B800', marginBottom: '14px' }}>Vincular Cuenta Esclava ({replicatorTab})</h3>
+                <form onSubmit={async (e) => {
+                  e.preventDefault();
+                  const aData = {
+                    name: e.target.name.value,
+                    login: e.target.login.value,
+                    server: e.target.server.value,
+                    suffix: e.target.suffix.value,
+                    multiplier: Number(e.target.multiplier.value),
+                    marketType: e.target.marketType.value
+                  };
+                  const res = await apiFetch('/api/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aData) });
+                  const dt = await res.json();
+                  if (dt.success) { setAccounts(dt.accounts); setShowAccountModal(false); }
+                  else alert(dt.message);
+                }}>
+                  <div className="form-group"><label>Categoría</label>
+                    <select name="marketType" defaultValue={replicatorTab}>
+                      <option value="CFDs">CFDs</option>
+                      <option value="FUTUROS">Futuros</option>
+                    </select>
+                  </div>
+                  <div className="form-group"><label>Nombre Identificador</label><input type="text" name="name" placeholder={replicatorTab === 'CFDs' ? 'IC Markets ECN' : 'Tradovate / Lucid'} required /></div>
+                  <div className="form-group"><label>Login / ID</label><input type="text" name="login" placeholder="8829104" required /></div>
+                  <div className="form-group"><label>Servidor</label><input type="text" name="server" placeholder={replicatorTab === 'CFDs' ? 'ICMarkets-Demo' : 'Tradovate-Sim'} required /></div>
+                  <div style={{ fontSize: '11px', color: '#ffffff', opacity: 0.75, marginBottom: '12px' }}>Inicia sesión en MT5 desde la terminal esclava. La contraseña no se almacena en la aplicación.</div>
+                  <div className="form-group"><label>Sufijo</label><input type="text" name="suffix" defaultValue=".raw" /></div>
+                  <div className="form-group"><label>Multiplicador</label><input type="number" step="0.1" name="multiplier" defaultValue="0.5" /></div>
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+                    <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar</button>
+                    <button type="button" onClick={() => setShowAccountModal(false)} style={{ background: '#050505', color: '#ffffff', border: '1px solid #F5B800', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {showPropModal && (
+            <div className="modal">
+              <div className="modal-card">
+                <h3 style={{ fontSize: '14px', color: '#F5B800', marginBottom: '14px' }}>Nueva Cuenta Prop Firm</h3>
+                <form onSubmit={async (e) => {
+                  e.preventDefault();
+                  const pData = {
+                    username: user.username,
+                    firmName: e.target.firmName.value,
+                    accountSize: Number(e.target.accountSize.value),
+                    cost: Number(e.target.cost.value),
+                    phase: e.target.phase.value
+                  };
+                  const res = await apiFetch('/api/prop-firms', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pData) });
+                  const dt = await res.json();
+                  if (dt.success) { setPropFirms(dt.firms); setShowPropModal(false); }
+                  else alert(dt.message);
+                }}>
+                  <div className="form-group"><label>Empresa</label><input type="text" name="firmName" placeholder="FTMO" required /></div>
+                  <div className="form-group"><label>Tamaño ($)</label><input type="number" name="accountSize" placeholder="50000" required /></div>
+                  <div className="form-group"><label>Costo ($)</label><input type="number" name="cost" placeholder="250" required /></div>
+                  <div className="form-group"><label>Fase</label><input type="text" name="phase" defaultValue="Fase 1" /></div>
+                  <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+                    <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar</button>
+                    <button type="button" onClick={() => setShowPropModal(false)} style={{ background: '#050505', color: '#ffffff', border: '1px solid #F5B800', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
   </script>
 </body>
 </html>
