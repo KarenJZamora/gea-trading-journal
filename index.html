@@ -3,12 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Journal de Trading - GEA</title>
+  <title>ENZO FX • SIN FILTRO - Journal de Trading</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; }
     body {
       background-color: #000000;
       color: #ffffff;
@@ -17,32 +20,63 @@
     }
 
     @keyframes sparkleTwinkle {
-      0%, 100% { transform: translate(0, 0) scale(0.35) rotate(0deg); opacity: 0.15; }
-      50% { transform: translate(var(--dx, 14px), var(--dy, -22px)) scale(1.25) rotate(90deg); opacity: 1; }
+      0%, 100% { transform: translate(0, 0) scale(0.35) rotate(0deg); opacity: 0.2; }
+      50% { transform: translate(var(--dx, 14px), var(--dy, -22px)) scale(1.2) rotate(90deg); opacity: 1; }
     }
 
     @keyframes candleRise {
       0% { transform: translateY(45px); opacity: 0; }
-      20% { opacity: 0.4; }
-      80% { opacity: 0.4; }
+      20% { opacity: 0.45; }
+      80% { opacity: 0.45; }
       100% { transform: translateY(-55px); opacity: 0; }
     }
 
-    @keyframes cardEntrance {
-      0% { opacity: 0; transform: translateY(24px) scale(0.96); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
+    /* 1) Viene desde atrás y se acomoda en el centro; 2) a los 3.2s sube y queda fijo arriba */
+    @keyframes titleZoomAndDock {
+      0% {
+        opacity: 0;
+        transform: translateY(22vh) scale(0.32);
+        letter-spacing: 12px;
+        filter: blur(8px);
+      }
+      35% {
+        opacity: 1;
+        transform: translateY(22vh) scale(1.02);
+        letter-spacing: 1.5px;
+        filter: blur(0px);
+      }
+      72% {
+        opacity: 1;
+        transform: translateY(22vh) scale(1);
+        letter-spacing: 1.5px;
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(0.88);
+        letter-spacing: 1px;
+        filter: blur(0px);
+      }
     }
 
-    @keyframes staggerReveal {
-      0% { opacity: 0; transform: translateY(10px); }
-      100% { opacity: 1; transform: translateY(0); }
+    /* Recuadro de login aparece limpio debajo una vez que el título sube */
+    @keyframes formBoxAppear {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     #login-overlay {
       position: fixed; inset: 0;
       background-color: #000000;
       z-index: 9999;
-      display: flex; justify-content: center; align-items: center; padding: 20px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+      padding: 28px 20px 24px; overflow: hidden;
     }
 
     .candle-bar {
@@ -50,7 +84,7 @@
       bottom: 12%;
       width: 6px;
       border-radius: 3px;
-      background: linear-gradient(180deg, #ffea75 0%, rgba(212, 148, 0, 0.14) 100%);
+      background: linear-gradient(180deg, #FFD700 0%, rgba(212, 175, 55, 0.12) 100%);
       pointer-events: none;
       animation: candleRise 6.5s ease-in-out infinite;
     }
@@ -69,56 +103,88 @@
       top: 50%; left: 50%;
       transform: translate(-50%, -50%);
       border-radius: 999px;
-      background: #ffea75;
-      box-shadow: 0 0 6px #ffd000;
+      background: #FFD700;
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.75);
     }
     .sparkle-star::before { width: 100%; height: 2px; }
     .sparkle-star::after { width: 2px; height: 100%; }
 
+    .welcome-header-dock {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 780px;
+      text-align: center;
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      background-color: #000000;
+      animation: titleZoomAndDock 4.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .welcome-splash-prefix {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 2px;
+    }
+
+    .welcome-splash-brand {
+      font-family: "Segoe UI", sans-serif;
+      font-size: clamp(24px, 4.2vw, 38px);
+      font-weight: 900;
+      background: linear-gradient(90deg, #ffffff 0%, #FFD700 45%, #D4AF37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.22);
+    }
+
     .login-card {
       position: relative; z-index: 3;
+      margin-top: auto; margin-bottom: auto;
       background-color: #000000;
-      border: 1px solid rgba(255, 208, 0, 0.45);
+      border: 1px solid #D4AF37;
+      box-shadow: 0 0 22px rgba(255, 215, 0, 0.14);
       border-radius: 18px;
-      padding: 34px 32px;
+      padding: 32px 30px;
       width: 100%; max-width: 420px;
-      animation: cardEntrance 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      opacity: 0;
+      animation: formBoxAppear 0.75s cubic-bezier(0.22, 1, 0.36, 1) 3.2s forwards;
     }
 
-    .stagger-1 { animation: staggerReveal 0.6s ease-out 0.12s both; }
-    .stagger-2 { animation: staggerReveal 0.6s ease-out 0.24s both; }
-    .stagger-3 { animation: staggerReveal 0.6s ease-out 0.36s both; }
-    .stagger-4 { animation: staggerReveal 0.6s ease-out 0.48s both; }
-
-    .login-tag {
-      text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 3px;
-      text-transform: uppercase; color: #ffea75; margin-bottom: 8px;
-    }
-    .login-title {
-      font-size: 22px; font-weight: 900;
-      background: linear-gradient(135deg, #ffffff 0%, #fff3b0 35%, #ffd000 70%, #d49400 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 8px; text-align: center;
-    }
-    .login-sub {
-      font-size: 11px; color: #ffffff; opacity: 0.85; text-align: center; margin-bottom: 22px;
-      text-transform: uppercase; letter-spacing: 1.2px; line-height: 1.5;
+    .login-cursive-sub {
+      font-family: "Great Vibes", "Segoe Script", "Brush Script MT", cursive;
+      font-size: 26px;
+      font-weight: 400;
+      color: #FFD700;
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.32);
+      text-align: center;
+      margin-bottom: 22px;
+      line-height: 1.25;
+      letter-spacing: 0.4px;
     }
 
-    .gold-metallic-text {
-      background: linear-gradient(135deg, #fff3b0 0%, #ffd000 38%, #c98a00 72%, #ffea75 100%);
+    .gold-neon-text {
+      color: #FFD700;
+      text-shadow: 0 0 10px rgba(255, 215, 0, 0.28);
+    }
+
+    .gold-metallic-title {
+      background: linear-gradient(90deg, #ffffff 0%, #FFD700 50%, #D4AF37 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     .app-layout { display: flex; width: 100%; min-height: 100vh; background-color: #000000; }
     .sidebar {
-      width: 260px; background-color: #000000; border-right: 1px solid rgba(255, 208, 0, 0.28);
+      width: 260px; background-color: #000000; border-right: 1px solid rgba(212, 175, 55, 0.35);
       display: flex; flex-direction: column; padding: 24px 16px; gap: 20px; flex-shrink: 0;
     }
     .brand-title {
-      font-size: 18px; font-weight: 900;
-      background: linear-gradient(135deg, #fff3b0 0%, #ffd000 42%, #c98a00 78%, #ffea75 100%);
+      font-size: 18px; font-weight: 900; letter-spacing: 0.8px;
+      background: linear-gradient(90deg, #ffffff 0%, #FFD700 55%, #D4AF37 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .sidebar-menu { display: flex; flex-direction: column; gap: 6px; }
@@ -126,86 +192,97 @@
       display: flex; align-items: center; gap: 10px; background-color: #000000; border: 1px solid transparent;
       color: #ffffff; opacity: 0.72; padding: 10px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; transition: 0.2s;
     }
-    .tab-btn:hover { color: #ffea75; opacity: 1; border-color: rgba(255, 208, 0, 0.35); }
+    .tab-btn:hover { color: #FFD700; opacity: 1; border-color: rgba(212, 175, 55, 0.45); }
     .tab-btn.active {
       background-color: #000000;
-      border-color: #ffd000; color: #ffea75; opacity: 1;
+      border-color: #FFD700;
+      color: #FFD700;
+      opacity: 1;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.16);
     }
 
     .market-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
     .market-tab-btn {
-      background-color: #000000; border: 1px solid rgba(255, 208, 0, 0.28); color: #ffffff;
+      background-color: #000000; border: 1px solid rgba(212, 175, 55, 0.35); color: #ffffff;
       padding: 8px 14px; border-radius: 8px; font-size: 11px; font-weight: 800;
       text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: 0.2s;
     }
-    .market-tab-btn:hover { color: #ffea75; border-color: #ffd000; }
+    .market-tab-btn:hover { color: #FFD700; border-color: #FFD700; }
     .market-tab-btn.active {
-      background-color: #000000; border-color: #ffd000; color: #ffea75;
+      background-color: #000000;
+      border-color: #FFD700;
+      color: #FFD700;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.18);
     }
 
-    .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255, 208, 0, 0.25); font-size: 10px; color: #ffffff; display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(212, 175, 55, 0.3); font-size: 10px; color: #ffffff; display: flex; flex-direction: column; gap: 8px; }
     .btn-logout { background-color: #000000; color: #f87171; border: 1px solid #f87171; padding: 6px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; }
 
     .main-content { flex: 1; padding: 24px 32px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; background-color: #000000; }
     .panel {
       background-color: #000000;
-      border: 1px solid rgba(255, 208, 0, 0.32);
+      border: 1px solid rgba(212, 175, 55, 0.38);
       border-radius: 14px; padding: 20px;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     .panel:hover {
-      border-color: rgba(255, 234, 117, 0.58);
+      border-color: rgba(255, 215, 0, 0.65);
     }
     .content-header {
       display: flex; justify-content: space-between; align-items: center;
-      border-top: 2px solid #ffd000;
-      border-bottom: 2px solid #ffffff;
+      border-top: 2px solid #FFD700;
+      border-bottom: 2px solid #D4AF37;
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.1);
       padding: 16px 24px;
     }
     
     .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .metric-card {
       background-color: #000000;
-      border: 1px solid rgba(255, 208, 0, 0.36);
+      border: 1px solid rgba(212, 175, 55, 0.42);
       border-radius: 10px; padding: 14px;
-      transition: transform 0.2s, border-color 0.2s;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
     .metric-card:hover {
       transform: translateY(-2px);
-      border-color: #ffea75;
+      border-color: #FFD700;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.16);
     }
-    .metric-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #ffd000; letter-spacing: 0.6px; }
+    .metric-title { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #D4AF37; letter-spacing: 0.7px; }
     .metric-value { font-size: 20px; font-weight: 800; color: #ffffff; margin-top: 4px; }
 
     .btn-action {
-      background: linear-gradient(135deg, #fff3b0 0%, #ffd000 45%, #d49400 100%);
+      background: linear-gradient(90deg, #D4AF37 0%, #FFD700 100%);
       color: #000000; font-weight: 900; font-size: 11px;
-      text-transform: uppercase; letter-spacing: 0.5px;
-      border: 1px solid #ffea75; border-radius: 8px; padding: 10px 16px; cursor: pointer;
-      transition: transform 0.15s;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      border: 1px solid #FFD700; border-radius: 8px; padding: 10px 16px; cursor: pointer;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.25);
+      transition: transform 0.15s, box-shadow 0.2s;
     }
     .btn-action:hover {
       transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.42);
     }
 
-    .table-wrapper { overflow-x: auto; border: 1px solid rgba(255, 208, 0, 0.28); border-radius: 8px; background-color: #000000; }
+    .table-wrapper { overflow-x: auto; border: 1px solid rgba(212, 175, 55, 0.35); border-radius: 8px; background-color: #000000; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; background-color: #000000; }
-    th { background-color: #000000; color: #ffd000; font-weight: 700; padding: 10px 14px; border-bottom: 1px solid rgba(255, 208, 0, 0.3); }
+    th { background-color: #000000; color: #FFD700; font-weight: 700; padding: 10px 14px; border-bottom: 1px solid rgba(212, 175, 55, 0.38); }
     td { padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); color: #ffffff; font-family: monospace; background-color: #000000; }
 
     .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #ffd000; margin-bottom: 4px; }
+    .form-group label { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: #D4AF37; margin-bottom: 4px; }
     .form-group input, .form-group select {
-      width: 100%; background-color: #000000; border: 1px solid rgba(255, 208, 0, 0.4);
+      width: 100%; background-color: #000000; border: 1px solid rgba(212, 175, 55, 0.45);
       border-radius: 6px; padding: 8px 12px; font-size: 12px; color: #ffffff;
     }
     .form-group input:focus, .form-group select:focus {
-      outline: none; border-color: #ffea75;
+      outline: none; border-color: #FFD700; box-shadow: 0 0 10px rgba(255, 215, 0, 0.22);
     }
     
     .modal { position: fixed; inset: 0; background-color: rgba(0, 0, 0, 0.92); display: flex; justify-content: center; align-items: center; z-index: 1000; }
     .modal-card {
-      background-color: #000000; border: 1px solid #ffd000;
+      background-color: #000000; border: 1px solid #FFD700;
+      box-shadow: 0 0 28px rgba(255, 215, 0, 0.18);
       border-radius: 12px; padding: 24px; width: 100%; max-width: 480px;
     }
   </style>
@@ -237,12 +314,12 @@
           <svg viewBox="0 0 500 150" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
             <defs>
               <linearGradient id="equityGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#ffd000" stopOpacity="0.35" />
+                <stop offset="0%" stopColor="#FFD700" stopOpacity="0.32" />
                 <stop offset="100%" stopColor="#000000" stopOpacity="0.0" />
               </linearGradient>
             </defs>
             <polygon points={`0,150 ${points} 500,150`} fill="url(#equityGrad)" />
-            <polyline fill="none" stroke="#ffea75" strokeWidth="2.5" points={points} />
+            <polyline fill="none" stroke="#FFD700" strokeWidth="2.5" points={points} />
           </svg>
         </div>
       );
@@ -257,6 +334,7 @@
       const [trades, setTrades] = useState([]);
       const [propFirms, setPropFirms] = useState([]);
       const [usdNews, setUsdNews] = useState([]);
+      const [newsMode, setNewsMode] = useState('today');
       const [newsStatus, setNewsStatus] = useState('idle');
       const [showAccountModal, setShowAccountModal] = useState(false);
       const [showMasterModal, setShowMasterModal] = useState(false);
@@ -299,6 +377,7 @@
           const data = await res.json();
           if (data.success && Array.isArray(data.events)) {
             setUsdNews(data.events);
+            setNewsMode(data.mode || 'today');
             setNewsStatus('ready');
           } else {
             setUsdNews([]);
@@ -401,8 +480,12 @@
         return week.reduce((sum, dayNum) => sum + getDayPnL(dayNum), 0);
       };
 
-      const todayDayOfWeek = currentDate.getDay();
-      const isWeekend = todayDayOfWeek === 0 || todayDayOfWeek === 6;
+      const activeSectionName =
+        activeTab === 'journal'
+          ? 'Journal de Trading'
+          : activeTab === 'accounts'
+            ? `Cuentas / Replicador (${replicatorTab})`
+            : 'Prop Firm Tracker';
 
       if (!user) {
         return (
@@ -419,11 +502,16 @@
             <div className="sparkle-star" style={{ top: '52%', left: '11%', '--size': '12px', '--dur': '5s', '--delay': '2.4s', '--dx': '12px', '--dy': '-24px' }} />
             <div className="sparkle-star" style={{ top: '48%', right: '12%', '--size': '14px', '--dur': '4.4s', '--delay': '1.5s', '--dx': '-12px', '--dy': '18px' }} />
 
+            {/* Viene desde atrás, se centra y a los 3.2s sube como encabezado fijo */}
+            <div className="welcome-header-dock">
+              <div className="welcome-splash-prefix">¡Bienvenido a</div>
+              <div className="welcome-splash-brand">ENZO FX • SIN FILTRO</div>
+            </div>
+
+            {/* Único recuadro con la frase cursiva y los campos de acceso */}
             <div className="login-card">
-              <div className="login-tag stagger-1">ENZO FX • SIN FILTRO</div>
-              <div className="login-title stagger-2">¡Bienvenido a Trading Journal!</div>
-              <div className="login-sub stagger-3">Tu ventaja estadística y disciplina comienzan aquí.</div>
-              <form onSubmit={handleLogin} className="stagger-4" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div className="login-cursive-sub">Tu ventaja estadística y disciplina comienzan aquí.</div>
+              <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div className="form-group"><label>Usuario</label><input type="text" name="username" autoComplete="username" required /></div>
                 <div className="form-group"><label>Contraseña</label><input type="password" name="password" autoComplete="current-password" required /></div>
                 <button type="submit" className="btn-action" style={{ width: '100%', padding: '12px' }}>Ingresar al Sistema</button>
@@ -437,7 +525,7 @@
         <div className="app-layout" style={{ width: '100%' }}>
           <aside className="sidebar">
             <div>
-              <div style={{ fontSize: '10px', color: '#ffd000', fontWeight: '800', letterSpacing: '1.2px' }}>PRO TRADING SUITE</div>
+              <div style={{ fontSize: '10px', color: '#D4AF37', fontWeight: '800', letterSpacing: '1.2px' }}>ENZO FX • SIN FILTRO</div>
               <div className="brand-title">JOURNAL DE TRADING</div>
             </div>
             <nav className="sidebar-menu">
@@ -446,26 +534,26 @@
               <button className={`tab-btn ${activeTab === 'prop' ? 'active' : ''}`} onClick={() => setActiveTab('prop')}>Prop Firm Tracker</button>
             </nav>
             <div className="sidebar-footer">
-              <div style={{ color: '#ffea75', fontWeight: 'bold' }}>¡Hola, {user.name}!</div>
+              <div className="gold-neon-text" style={{ fontWeight: 'bold' }}>¡Hola, {user.name}!</div>
               <button className="btn-logout" onClick={() => { authToken = null; setUser(null); }}>Cerrar Sesión</button>
-              <div style={{ color: '#ffffff' }}>GEA</div>
+              <div style={{ color: '#D4AF37', fontWeight: 'bold' }}>ENZO FX • SIN FILTRO</div>
             </div>
           </aside>
 
           <main className="main-content">
             <header className="panel content-header">
               <div>
-                <div style={{ fontSize: '10px', color: '#ffd000', fontWeight: '800', letterSpacing: '1px' }}>TERMINAL CENTRAL • {currentDayLabel.toUpperCase()}</div>
-                <div className="gold-metallic-text" style={{ fontSize: '18px', fontWeight: '800', textTransform: 'uppercase' }}>Journal de Trading</div>
+                <div style={{ fontSize: '10px', color: '#D4AF37', fontWeight: '800', letterSpacing: '1.2px' }}>ENZO FX • SIN FILTRO • {currentDayLabel.toUpperCase()}</div>
+                <div className="gold-metallic-title" style={{ fontSize: '18px', fontWeight: '900', textTransform: 'uppercase' }}>{activeSectionName}</div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{ fontSize: '10px', fontFamily: 'monospace', backgroundColor: '#000000', padding: '6px 10px', borderRadius: '8px', border: '1px solid rgba(255, 208, 0, 0.35)' }}>
-                  <span>Col: <strong style={{ color: '#ffea75' }}>{clocks.colombia}</strong></span> • 
-                  <span> NY: <strong style={{ color: '#ffd000' }}>{clocks.ny}</strong></span> • 
+                <div style={{ fontSize: '10px', fontFamily: 'monospace', backgroundColor: '#000000', padding: '6px 10px', borderRadius: '8px', border: '1px solid rgba(212, 175, 55, 0.45)' }}>
+                  <span>Col: <strong style={{ color: '#FFD700' }}>{clocks.colombia}</strong></span> • 
+                  <span> NY: <strong style={{ color: '#D4AF37' }}>{clocks.ny}</strong></span> • 
                   <span> Asia: <strong style={{ color: '#34d399' }}>{clocks.asia}</strong></span> • 
                   <span> Lon: <strong style={{ color: '#ffffff' }}>{clocks.london}</strong></span>
                 </div>
-                <button onClick={() => { loadUsdNews(); setShowNewsModal(true); }} style={{ backgroundColor: '#000000', border: '1px solid #ffd000', color: '#ffea75', padding: '6px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer' }}>
+                <button onClick={() => { loadUsdNews(); setShowNewsModal(true); }} style={{ backgroundColor: '#000000', border: '1px solid #FFD700', color: '#FFD700', padding: '6px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 0 10px rgba(255, 215, 0, 0.18)' }}>
                   🔔 ForexFactory USD
                 </button>
               </div>
@@ -474,22 +562,22 @@
             {activeTab === 'journal' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <div className="metrics-grid">
-                  <div className="metric-card"><div className="metric-title">Balance Actual (Master)</div><div className="metric-value gold-metallic-text">${baseBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}</div></div>
+                  <div className="metric-card"><div className="metric-title">Balance Actual (Master)</div><div className="metric-value gold-neon-text">${baseBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}</div></div>
                   <div className="metric-card"><div className="metric-title">P&L Total</div><div className="metric-value" style={{ color: totalPnL >= 0 ? '#34d399' : '#f87171' }}>${totalPnL.toFixed(2)}</div></div>
-                  <div className="metric-card"><div className="metric-title">Resultado en R</div><div className="metric-value gold-metallic-text">{totalR}R</div></div>
+                  <div className="metric-card"><div className="metric-title">Resultado en R</div><div className="metric-value gold-neon-text">{totalR}R</div></div>
                   <div className="metric-card"><div className="metric-title">Win Rate</div><div className="metric-value">{winRate}%</div></div>
                   <div className="metric-card"><div className="metric-title">Operaciones</div><div className="metric-value">{totalOps}</div></div>
                 </div>
 
                 <div className="panel">
-                  <div className="gold-metallic-text" style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '10px' }}>CURVA DE BALANCE & EQUITY (CUENTA MAESTRA)</div>
+                  <div className="gold-neon-text" style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '10px' }}>CURVA DE BALANCE & EQUITY (CUENTA MAESTRA)</div>
                   <EquityChart data={equityData} />
                 </div>
 
                 <div className="panel">
-                  <div className="gold-metallic-text" style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '12px' }}>CALENDARIO MENSUAL (LUNES A DOMINGO) - {currentMonthLabel}</div>
+                  <div className="gold-neon-text" style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '12px' }}>CALENDARIO MENSUAL (LUNES A DOMINGO) - {currentMonthLabel}</div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr) 120px', gap: '6px', fontSize: '11px', textAlign: 'center' }}>
-                    {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM', 'SEMANA'].map(d => <div key={d} style={{ backgroundColor: '#000000', padding: '6px', fontWeight: 'bold', color: '#ffd000', border: '1px solid rgba(255, 208, 0, 0.25)', borderRadius: '4px' }}>{d}</div>)}
+                    {['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM', 'SEMANA'].map(d => <div key={d} style={{ backgroundColor: '#000000', padding: '6px', fontWeight: 'bold', color: '#FFD700', border: '1px solid rgba(212, 175, 55, 0.35)', borderRadius: '4px' }}>{d}</div>)}
                     
                     {calendarWeeks.map((week, wIndex) => {
                       const weekTotal = getWeekPnL(week);
@@ -503,14 +591,15 @@
                                 backgroundColor: '#000000',
                                 padding: '10px',
                                 borderRadius: '6px',
-                                border: dayNum ? (isToday ? '1.5px solid #ffea75' : '1px solid rgba(255, 208, 0, 0.22)') : '1px solid rgba(255, 255, 255, 0.06)',
+                                border: dayNum ? (isToday ? '1.5px solid #FFD700' : '1px solid rgba(212, 175, 55, 0.25)') : '1px solid rgba(255, 255, 255, 0.06)',
+                                boxShadow: isToday ? '0 0 12px rgba(255, 215, 0, 0.22)' : 'none',
                                 minHeight: '58px'
                               }}>
                                 {dayNum && (
                                   <>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10px' }}>
-                                      <span style={{ color: isToday ? '#ffea75' : '#ffffff', opacity: isToday ? 1 : 0.75, fontWeight: isToday ? '800' : 'normal' }}>{dayNum}</span>
-                                      {isToday && <span style={{ color: '#000000', backgroundColor: '#ffd000', padding: '1px 5px', borderRadius: '4px', fontSize: '8px', fontWeight: '900' }}>HOY</span>}
+                                      <span style={{ color: isToday ? '#FFD700' : '#ffffff', opacity: isToday ? 1 : 0.75, fontWeight: isToday ? '800' : 'normal' }}>{dayNum}</span>
+                                      {isToday && <span style={{ color: '#000000', backgroundColor: '#FFD700', padding: '1px 5px', borderRadius: '4px', fontSize: '8px', fontWeight: '900' }}>HOY</span>}
                                     </div>
                                     <div style={{ color: pnl > 0 ? '#34d399' : pnl < 0 ? '#f87171' : '#ffffff', fontWeight: 'bold', marginTop: '4px', fontSize: '11px' }}>
                                       ${pnl.toFixed(2)}
@@ -520,8 +609,8 @@
                               </div>
                             );
                           })}
-                          <div style={{ backgroundColor: '#000000', padding: '10px', borderRadius: '6px', border: '1px solid rgba(255, 208, 0, 0.35)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                            <div style={{ color: '#ffffff', opacity: 0.72, fontSize: '9px' }}>SEM {wIndex + 1}</div>
+                          <div style={{ backgroundColor: '#000000', padding: '10px', borderRadius: '6px', border: '1px solid rgba(212, 175, 55, 0.42)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                            <div style={{ color: '#D4AF37', fontSize: '9px', fontWeight: 'bold' }}>SEM {wIndex + 1}</div>
                             <div style={{ color: weekTotal >= 0 ? '#34d399' : '#f87171', fontWeight: 'bold', fontSize: '11px' }}>${weekTotal.toFixed(2)}</div>
                           </div>
                         </React.Fragment>
@@ -531,7 +620,7 @@
                 </div>
 
                 <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <div className="gold-metallic-text" style={{ fontSize: '12px', fontWeight: 'bold' }}>HISTORIAL DE OPERACIONES AUTOMÁTICAS (FTMO)</div>
+                  <div className="gold-neon-text" style={{ fontSize: '12px', fontWeight: 'bold' }}>HISTORIAL DE OPERACIONES AUTOMÁTICAS (FTMO)</div>
                   <div className="table-wrapper">
                     <table>
                       <thead>
@@ -553,11 +642,11 @@
                             <tr key={idx}>
                               <td>{t.date}</td>
                               <td>{t.account}</td>
-                              <td style={{ color: '#ffea75', fontWeight: 'bold' }}>{t.symbol}</td>
+                              <td style={{ color: '#FFD700', fontWeight: 'bold' }}>{t.symbol}</td>
                               <td style={{ color: t.type === 'BUY' ? '#34d399' : '#f87171', fontWeight: 'bold' }}>{t.type}</td>
                               <td>{t.lot}</td>
                               <td style={{ color: t.pnl >= 0 ? '#34d399' : '#f87171', fontWeight: 'bold' }}>${Number(t.pnl).toFixed(2)}</td>
-                              <td style={{ textAlign: 'right', color: '#ffd000' }}>{t.rMultiple}R</td>
+                              <td style={{ textAlign: 'right', color: '#D4AF37' }}>{t.rMultiple}R</td>
                             </tr>
                           ))
                         )}
@@ -567,7 +656,7 @@
                 </div>
 
                 <div className="panel">
-                  <div className="gold-metallic-text" style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '10px' }}>OPERACIONES - PLAN FRENTE A REALIDAD</div>
+                  <div className="gold-neon-text" style={{ fontSize: '12px', fontWeight: 'bold', marginBottom: '10px' }}>OPERACIONES - PLAN FRENTE A REALIDAD</div>
                   <div style={{ fontSize: '12px', color: '#ffffff', opacity: 0.78 }}>La sincronización requiere un EA MT5 conectado en las cuentas maestra y esclavas.</div>
                 </div>
               </div>
@@ -577,24 +666,24 @@
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <div className="panel">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                    <h3 className="gold-metallic-text" style={{ fontSize: '14px' }}>Cuenta Principal / Maestra (Fuente de Señales)</h3>
+                    <h3 className="gold-neon-text" style={{ fontSize: '14px' }}>Cuenta Principal / Maestra (Fuente de Señales)</h3>
                     <button className="btn-action" onClick={() => setShowMasterModal(true)}>⚙ Configurar Cuenta Maestra</button>
                   </div>
-                  <div style={{ backgroundColor: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(255, 208, 0, 0.28)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' }}>
+                  <div style={{ backgroundColor: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(212, 175, 55, 0.35)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' }}>
                     <div>
-                      <div style={{ fontSize: '10px', color: '#ffffff', opacity: 0.72 }}>NOMBRE / BROKER</div>
+                      <div style={{ fontSize: '10px', color: '#D4AF37' }}>NOMBRE / BROKER</div>
                       <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#ffffff' }}>{masterAccount ? masterAccount.name : 'Sin configurar'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: '10px', color: '#ffffff', opacity: 0.72 }}>LOGIN / CUENTA</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#ffea75' }}>{masterAccount ? masterAccount.login : '—'}</div>
+                      <div style={{ fontSize: '10px', color: '#D4AF37' }}>LOGIN / CUENTA</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#FFD700' }}>{masterAccount ? masterAccount.login : '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: '10px', color: '#ffffff', opacity: 0.72 }}>SERVIDOR</div>
-                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#ffd000' }}>{masterAccount ? masterAccount.server : '—'}</div>
+                      <div style={{ fontSize: '10px', color: '#D4AF37' }}>SERVIDOR</div>
+                      <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#ffffff' }}>{masterAccount ? masterAccount.server : '—'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: '10px', color: '#ffffff', opacity: 0.72 }}>BALANCE REAL</div>
+                      <div style={{ fontSize: '10px', color: '#D4AF37' }}>BALANCE REAL</div>
                       <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#34d399' }}>${baseBalance.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
                     </div>
                   </div>
@@ -602,7 +691,7 @@
 
                 <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-                    <h3 className="gold-metallic-text" style={{ fontSize: '14px' }}>Cuentas Esclavas (Replicador)</h3>
+                    <h3 className="gold-neon-text" style={{ fontSize: '14px' }}>Cuentas Esclavas (Replicador)</h3>
                     <button className="btn-action" onClick={() => setShowAccountModal(true)}>+ Vincular Cuenta ({replicatorTab})</button>
                   </div>
 
@@ -634,7 +723,7 @@
                             <tr key={acc._id}>
                               <td>{acc.name}</td>
                               <td>{acc.login}</td>
-                              <td style={{ color: '#ffea75' }}>{acc.server}</td>
+                              <td style={{ color: '#FFD700' }}>{acc.server}</td>
                               <td>{acc.suffix}</td>
                               <td>{acc.multiplier}x</td>
                               <td>{acc.active ? 'Activa' : 'Pausada'}</td>
@@ -661,7 +750,7 @@
             {activeTab === 'prop' && (
               <div className="panel" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h3 className="gold-metallic-text" style={{ fontSize: '14px' }}>Prop Firm Tracker Financiero</h3>
+                  <h3 className="gold-neon-text" style={{ fontSize: '14px' }}>Prop Firm Tracker Financiero</h3>
                   <button className="btn-action" onClick={() => setShowPropModal(true)}>+ Nueva Cuenta Prop Firm</button>
                 </div>
 
@@ -669,7 +758,7 @@
                   <div className="metric-card"><div className="metric-title">Inversión Total</div><div className="metric-value" style={{ color: '#f87171' }}>${propInvestment.toFixed(2)}</div></div>
                   <div className="metric-card"><div className="metric-title">Payouts Recibidos</div><div className="metric-value" style={{ color: '#34d399' }}>${propPayouts.toFixed(2)}</div></div>
                   <div className="metric-card"><div className="metric-title">Beneficio Neto</div><div className="metric-value">${propNet.toFixed(2)}</div></div>
-                  <div className="metric-card"><div className="metric-title">ROI Total</div><div className="metric-value gold-metallic-text">{propRoi.toFixed(1)}%</div></div>
+                  <div className="metric-card"><div className="metric-title">ROI Total</div><div className="metric-value gold-neon-text">{propRoi.toFixed(1)}%</div></div>
                 </div>
 
                 <div className="table-wrapper">
@@ -702,35 +791,42 @@
               <div className="modal-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                   <div>
-                    <h3 className="gold-metallic-text" style={{ fontSize: '15px', fontWeight: 'bold' }}>🔔 Noticias USD (ForexFactory)</h3>
-                    <div style={{ fontSize: '10px', color: '#ffffff', opacity: 0.75, textTransform: 'capitalize' }}>{currentDayLabel}</div>
+                    <h3 className="gold-neon-text" style={{ fontSize: '15px', fontWeight: 'bold' }}>🔔 Noticias USD (ForexFactory)</h3>
+                    <div style={{ fontSize: '10px', color: '#D4AF37', textTransform: 'capitalize' }}>
+                      {currentDayLabel} {newsMode === 'week' ? '• Próximos eventos de la semana' : ''}
+                    </div>
                   </div>
                   <button onClick={() => setShowNewsModal(false)} style={{ background: 'transparent', border: 'none', color: '#ffffff', fontSize: '16px', cursor: 'pointer' }}>✕</button>
                 </div>
-                <div style={{ fontSize: '12px', color: '#ffffff', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px', maxHeight: '280px', overflowY: 'auto' }}>
+                <div style={{ fontSize: '12px', color: '#ffffff', display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '20px', maxHeight: '300px', overflowY: 'auto' }}>
                   {newsStatus === 'loading' ? (
-                    <div style={{ backgroundColor: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(255, 208, 0, 0.3)', textAlign: 'center' }}>
-                      Consultando calendario económico USD...
+                    <div style={{ backgroundColor: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(212, 175, 55, 0.35)', textAlign: 'center' }}>
+                      Sincronizando calendario económico USD...
                     </div>
                   ) : usdNews.length > 0 ? (
-                    usdNews.map((ev, i) => (
-                      <div key={i} style={{ backgroundColor: '#000000', padding: '10px', borderRadius: '8px', border: '1px solid rgba(255, 208, 0, 0.3)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', color: '#ffea75', marginBottom: '4px' }}>
-                          <span>{ev.impact || 'USD'}</span>
-                          <span style={{ color: '#ffffff' }}>{ev.time || ''}</span>
+                    usdNews.map((ev, i) => {
+                      const isHigh = String(ev.impact).toLowerCase().includes('high');
+                      return (
+                        <div key={i} style={{ backgroundColor: '#000000', padding: '10px 12px', borderRadius: '8px', border: `1px solid ${isHigh ? '#f87171' : 'rgba(212, 175, 55, 0.45)'}` }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', marginBottom: '4px', fontSize: '11px' }}>
+                            <span style={{ color: isHigh ? '#f87171' : '#FFD700' }}>
+                              {isHigh ? '🔴 Alto Impacto' : '🟡 Impacto USD'} {ev.dateLabel ? `(${ev.dateLabel})` : ''}
+                            </span>
+                            <span style={{ color: '#ffffff' }}>{ev.time || ''}</span>
+                          </div>
+                          <div style={{ fontWeight: '600', color: '#ffffff' }}>{ev.title}</div>
+                          {(ev.forecast || ev.previous) && (
+                            <div style={{ fontSize: '10px', color: '#D4AF37', marginTop: '4px' }}>
+                              {ev.forecast ? `Previsto: ${ev.forecast} ` : ''}{ev.previous ? `• Anterior: ${ev.previous}` : ''}
+                            </div>
+                          )}
                         </div>
-                        <div>{ev.title}</div>
-                      </div>
-                    ))
-                  ) : isWeekend ? (
-                    <div style={{ backgroundColor: '#000000', padding: '16px', borderRadius: '8px', border: '1px solid rgba(255, 208, 0, 0.3)', textAlign: 'center' }}>
-                      <div style={{ color: '#ffea75', fontWeight: 'bold', fontSize: '14px', marginBottom: '6px' }}>📅 Fin de Semana — Mercados Cerrados</div>
-                      <div style={{ color: '#ffffff', opacity: 0.78 }}>No hay publicaciones macroeconómicas USD hoy.</div>
-                    </div>
+                      );
+                    })
                   ) : (
-                    <div style={{ backgroundColor: '#000000', padding: '14px', borderRadius: '8px', border: '1px solid rgba(255, 208, 0, 0.3)', textAlign: 'center' }}>
-                      <div style={{ color: '#ffea75', fontWeight: 'bold', marginBottom: '4px' }}>Sin eventos USD programados para hoy</div>
-                      <div style={{ color: '#ffffff', opacity: 0.78, fontSize: '11px' }}>No se encontraron publicaciones USD adicionales en ForexFactory para la fecha actual.</div>
+                    <div style={{ backgroundColor: '#000000', padding: '14px', borderRadius: '8px', border: '1px solid rgba(212, 175, 55, 0.35)', textAlign: 'center' }}>
+                      <div style={{ color: '#FFD700', fontWeight: 'bold', marginBottom: '4px' }}>Sin eventos USD disponibles</div>
+                      <div style={{ color: '#ffffff', opacity: 0.78, fontSize: '11px' }}>No hay publicaciones USD pendientes en este momento.</div>
                     </div>
                   )}
                 </div>
@@ -742,7 +838,7 @@
           {showMasterModal && (
             <div className="modal">
               <div className="modal-card">
-                <h3 className="gold-metallic-text" style={{ fontSize: '14px', marginBottom: '14px' }}>Configurar Cuenta Maestra (Principal)</h3>
+                <h3 className="gold-neon-text" style={{ fontSize: '14px', marginBottom: '14px' }}>Configurar Cuenta Maestra (Principal)</h3>
                 <form onSubmit={async (e) => {
                   e.preventDefault();
                   const mData = {
@@ -781,7 +877,7 @@
                   <div className="form-group"><label>Balance ($)</label><input type="number" step="0.01" min="0" name="balance" defaultValue={masterAccount?.balance || 0} required /></div>
                   <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                     <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar Maestra</button>
-                    <button type="button" onClick={() => setShowMasterModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid rgba(255, 208, 0, 0.4)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                    <button type="button" onClick={() => setShowMasterModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid #D4AF37', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
                   </div>
                 </form>
               </div>
@@ -791,7 +887,7 @@
           {showAccountModal && (
             <div className="modal">
               <div className="modal-card">
-                <h3 className="gold-metallic-text" style={{ fontSize: '14px', marginBottom: '14px' }}>Vincular Cuenta Esclava ({replicatorTab})</h3>
+                <h3 className="gold-neon-text" style={{ fontSize: '14px', marginBottom: '14px' }}>Vincular Cuenta Esclava ({replicatorTab})</h3>
                 <form onSubmit={async (e) => {
                   e.preventDefault();
                   const aData = {
@@ -821,7 +917,7 @@
                   <div className="form-group"><label>Multiplicador</label><input type="number" step="0.1" name="multiplier" defaultValue="0.5" /></div>
                   <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                     <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar</button>
-                    <button type="button" onClick={() => setShowAccountModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid rgba(255, 208, 0, 0.4)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                    <button type="button" onClick={() => setShowAccountModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid #D4AF37', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
                   </div>
                 </form>
               </div>
@@ -831,7 +927,7 @@
           {showPropModal && (
             <div className="modal">
               <div className="modal-card">
-                <h3 className="gold-metallic-text" style={{ fontSize: '14px', marginBottom: '14px' }}>Nueva Cuenta Prop Firm</h3>
+                <h3 className="gold-neon-text" style={{ fontSize: '14px', marginBottom: '14px' }}>Nueva Cuenta Prop Firm</h3>
                 <form onSubmit={async (e) => {
                   e.preventDefault();
                   const pData = {
@@ -852,7 +948,7 @@
                   <div className="form-group"><label>Fase</label><input type="text" name="phase" defaultValue="Fase 1" /></div>
                   <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
                     <button type="submit" className="btn-action" style={{ flex: 1 }}>Guardar</button>
-                    <button type="button" onClick={() => setShowPropModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid rgba(255, 208, 0, 0.4)', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
+                    <button type="button" onClick={() => setShowPropModal(false)} style={{ backgroundColor: '#000000', color: '#ffffff', border: '1px solid #D4AF37', padding: '10px', borderRadius: '8px', cursor: 'pointer', flex: 1 }}>Cancelar</button>
                   </div>
                 </form>
               </div>
